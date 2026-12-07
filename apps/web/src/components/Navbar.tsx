@@ -20,6 +20,13 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import {
+  DISTRICT_ACS,
+  ROLE_DEFINITIONS,
+  useDistrictStore,
+  type ScopedAc,
+  type UserRoleKey,
+} from '../store/useDistrictStore';
 import type { PortalMode } from '../types/domain';
 
 const NAV_ITEMS: Array<{ id: PortalMode; labelTa: string; labelEn: string; icon: typeof Home }> = [
@@ -40,6 +47,7 @@ const NAV_ITEMS: Array<{ id: PortalMode; labelTa: string; labelEn: string; icon:
 
 export function Navbar() {
   const { lang, setLang, portal, setPortal, setCmdKOpen, isOffline, offlineQueueCount } = useAppStore();
+  const { roleKey, roleDef, activeAc, setRoleKey, setActiveAc, getAcLabel } = useDistrictStore();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const primaryMobile = NAV_ITEMS.slice(0, 4);
@@ -51,11 +59,11 @@ export function Navbar() {
         {/* Synthetic Pilot Notice Strip */}
         <div className="bg-rose-950 px-3 py-1 text-center text-[11px] font-medium text-amber-200">
           {lang === 'ta'
-            ? 'பென்னாகரம் (058) முன்னோடி தளம் · மாதிரித் தரவு · அரசு இணையதளம் அல்ல'
-            : 'Pennagaram (AC 058) Pilot Preview · Synthetic Demo Data · Proposed Governance Platform'}
+            ? `தருமபுரி மாவட்டம் (5 தொகுதிகள்) · செயலில்: ${getAcLabel(activeAc, 'ta')} · மாதிரித் தரவு`
+            : `Dharmapuri District (5 ACs) · Active Scope: ${getAcLabel(activeAc, 'en')} · Demo Role Switcher`}
         </div>
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-900 text-amber-300 shadow-xs">
               <Building2 className="h-5 w-5" />
@@ -66,23 +74,63 @@ export function Navbar() {
                   {lang === 'ta' ? 'நம்ம தொகுதி MLA' : 'Namma Thoguthi MLA'}
                 </span>
                 <span className="hidden xs:inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-rose-950 border border-amber-300">
-                  058
+                  {activeAc}
                 </span>
               </div>
               <p className="truncate text-[11px] text-slate-500">
-                {lang === 'ta' ? 'பென்னாகரம் · தருமபுரி' : 'Pennagaram · Dharmapuri'}
+                {lang === 'ta' ? 'தருமபுரி மாவட்டம் · 251 ஊராட்சிகள்' : 'Dharmapuri District · 5 ACs · 251 GPs'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5">
             {isOffline && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">
                 <WifiOff className="h-3 w-3" /> {offlineQueueCount}
               </span>
             )}
 
-            {/* Quick-find Official button visible on BOTH mobile & desktop */}
+            {/* BRD v3.0 Sec 27: Top-Right Role Selector */}
+            <select
+              aria-label="Active Role Context"
+              value={roleKey}
+              onChange={(e) => setRoleKey(e.target.value as UserRoleKey)}
+              className="rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-[11px] font-bold text-slate-800 max-w-[145px] sm:max-w-none"
+            >
+              {Object.values(ROLE_DEFINITIONS).map((r) => (
+                <option key={r.key} value={r.key}>
+                  {lang === 'ta' ? r.labelTa : r.labelEn}
+                </option>
+              ))}
+            </select>
+
+            {/* BRD v3.0 Sec 27: Top-Right Constituency Selector (Locked for single-AC MLA) */}
+            <select
+              aria-label="Active Constituency Context"
+              value={activeAc}
+              disabled={roleDef.isSingleScopeLocked}
+              onChange={(e) => setActiveAc(e.target.value as ScopedAc)}
+              className={`rounded-xl border px-2 py-1.5 text-[11px] font-bold ${
+                roleDef.isSingleScopeLocked
+                  ? 'border-amber-300 bg-amber-50 text-rose-950 cursor-not-allowed'
+                  : 'border-rose-300 bg-rose-50 text-rose-950 cursor-pointer'
+              }`}
+              title={roleDef.isSingleScopeLocked ? 'Locked to authorised MLA constituency' : 'Switch authorised constituency'}
+            >
+              {roleDef.allowedAcs.map((code) => (
+                <option key={code} value={code}>
+                  {code === 'ALL'
+                    ? lang === 'ta'
+                      ? 'ALL · 5 தொகுதிகள்'
+                      : 'ALL · District (5 ACs)'
+                    : `${code} · ${
+                        DISTRICT_ACS.find((a) => a.ac_code === code)?.[lang === 'ta' ? 'name_ta' : 'name_en'] ?? code
+                      }`}
+                </option>
+              ))}
+            </select>
+
+            {/* Quick-find Official button */}
             <button
               type="button"
               onClick={() => setCmdKOpen(true)}
@@ -90,8 +138,8 @@ export function Navbar() {
               aria-label="Find Government Official"
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{lang === 'ta' ? 'அதிகாரி தேடல்' : 'Find Official'}</span>
-              <kbd className="hidden md:inline rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 border border-rose-200">
+              <span className="hidden lg:inline">{lang === 'ta' ? 'அதிகாரி' : 'Official'}</span>
+              <kbd className="hidden xl:inline rounded bg-white px-1 py-0.5 text-[10px] text-slate-500 border border-rose-200">
                 ⌘K
               </kbd>
             </button>
