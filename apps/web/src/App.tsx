@@ -22,11 +22,17 @@ const Village360Module = lazy(() =>
 const AskConstituencyAI = lazy(() =>
   import('./features/ask-ai/AskConstituencyAI').then((m) => ({ default: m.AskConstituencyAI }))
 );
+const PublicTransparencyPortal = lazy(() =>
+  import('./features/public-portal/PublicTransparencyPortal').then((m) => ({ default: m.PublicTransparencyPortal }))
+);
+const AdminAuditModule = lazy(() =>
+  import('./features/admin/AdminAuditModule').then((m) => ({ default: m.AdminAuditModule }))
+);
 
 function Shell() {
   const { portal } = useAppStore();
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex flex-col overflow-x-hidden">
       <Navbar />
       <OfficialCommandPalette />
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-8">
@@ -44,9 +50,11 @@ function Shell() {
           {portal === 'projects' && <ProjectsFundsModule />}
           {portal === 'village360' && <Village360Module />}
           {portal === 'askai' && <AskConstituencyAI />}
+          {portal === 'public' && <PublicTransparencyPortal />}
+          {portal === 'admin' && <AdminAuditModule />}
         </Suspense>
       </main>
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="hidden md:block border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
         மக்கள் இணைப்பு (Makkal Connect) · Pennagaram Assembly Constituency (058), Dharmapuri District · React 19 PWA + FastAPI
       </footer>
     </div>

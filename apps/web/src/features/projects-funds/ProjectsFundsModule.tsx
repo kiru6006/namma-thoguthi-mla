@@ -31,24 +31,30 @@ export function ProjectsFundsModule() {
 
   return (
     <div className="space-y-6">
-      {/* Fund 360 KPI Row */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Fund 360 KPI Row (AC-17: Explicit Released-Unspent vs Unreleased Separation) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold text-slate-500">Sanctioned Funds</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">₹{totals.sanc.toFixed(1)} L</p>
+          <p className="text-xs font-semibold text-slate-500">Sanctioned</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">₹{totals.sanc.toFixed(1)} L</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold text-slate-500">Released Funds</p>
-          <p className="mt-1 text-2xl font-bold text-teal-700">₹{totals.rel.toFixed(1)} L</p>
+          <p className="text-xs font-semibold text-slate-500">Released</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-teal-700">₹{totals.rel.toFixed(1)} L</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold text-slate-500">Verified Expenditure</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">₹{totals.spent.toFixed(1)} L</p>
+          <p className="text-xs font-semibold text-slate-500">Verified Spent</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700">₹{totals.spent.toFixed(1)} L</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold text-slate-500">Utilization Rate</p>
-          <p className="mt-1 text-2xl font-bold text-indigo-700">
-            {totals.rel > 0 ? Math.round((totals.spent / totals.rel) * 100) : 0}%
+          <p className="text-xs font-semibold text-slate-500">Released Unspent</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700">
+            ₹{Math.max(0, totals.rel - totals.spent).toFixed(1)} L
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs col-span-2 lg:col-span-1">
+          <p className="text-xs font-semibold text-slate-500">Unreleased Sanction</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-600">
+            ₹{Math.max(0, totals.sanc - totals.rel).toFixed(1)} L
           </p>
         </div>
       </div>
