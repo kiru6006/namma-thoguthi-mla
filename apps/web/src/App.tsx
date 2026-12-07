@@ -1,4 +1,5 @@
 import { Navbar } from './components/Navbar';
+import { AuthorityPortal } from './features/authority/AuthorityPortal';
 import { CitizenPortal } from './features/citizen/CitizenPortal';
 import { MlaCommandCentre } from './features/mla-command/MlaCommandCentre';
 import { OfficialCommandPalette } from './features/officials/OfficialCommandPalette';
@@ -15,7 +16,8 @@ function Shell() {
         {portal === 'citizen' && <CitizenPortal />}
         {portal === 'mla' && <MlaCommandCentre />}
         {portal === 'officials' && <OfficialsDirectory />}
-        {!['citizen', 'mla', 'officials'].includes(portal) && (
+        {portal === 'authority' && <AuthorityPortal />}
+        {!['citizen', 'mla', 'officials', 'authority'].includes(portal) && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
             Module <strong>{portal}</strong> coming in next phase...
           </div>
