@@ -74,7 +74,7 @@ function Shell() {
         </Suspense>
       </main>
       <footer className="hidden md:block border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        மக்கள் இணைப்பு (Makkal Connect) · Pennagaram Assembly Constituency (058), Dharmapuri District · React 19 PWA + FastAPI
+        நம்ம தொகுதி MLA (Namma Thoguthi MLA) · Pennagaram Assembly Constituency (058), Dharmapuri District · React 19 PWA + FastAPI
       </footer>
     </div>
   );

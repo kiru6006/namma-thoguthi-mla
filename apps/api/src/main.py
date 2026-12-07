@@ -32,7 +32,7 @@ COMPLAINTS_STORE: dict[str, dict[str, Any]] = {}
 OUTREACH_LOGS: list[dict[str, Any]] = []
 
 app = FastAPI(
-    title="Makkal Connect API",
+    title="Namma Thoguthi MLA API",
     version="0.1.0",
     description="Pennagaram MLA Digital Governance & Constituency Intelligence Platform",
 )

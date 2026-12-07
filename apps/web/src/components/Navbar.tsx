@@ -63,7 +63,7 @@ export function Navbar() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm sm:text-base font-bold text-slate-900">
-                  {lang === 'ta' ? 'மக்கள் இணைப்பு' : 'Makkal Connect'}
+                  {lang === 'ta' ? 'நம்ம தொகுதி MLA' : 'Namma Thoguthi MLA'}
                 </span>
                 <span className="hidden xs:inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-rose-950 border border-amber-300">
                   058

@@ -189,7 +189,7 @@ export function CitizenPortal() {
 
   const downloadReceipt = (ticket: Complaint) => {
     const content = [
-      'MAKKAL CONNECT (மக்கள் இணைப்பு) — CITIZEN GRIEVANCE RECEIPT',
+      'NAMMA THOGUTHI MLA (நம்ம தொகுதி MLA) — CITIZEN GRIEVANCE RECEIPT',
       `Constituency: 058 Pennagaram, Dharmapuri`,
       `Reference ID: ${ticket.reference_no}`,
       `Private Tracking Token: ${ticket.tracking_code} (KEEP PRIVATE)`,

@@ -1,4 +1,4 @@
-# Makkal Connect | மக்கள் இணைப்பு
+# Namma Thoguthi MLA | நம்ம தொகுதி MLA
 
 **Pennagaram MLA Digital Governance & Constituency Intelligence Platform**
 

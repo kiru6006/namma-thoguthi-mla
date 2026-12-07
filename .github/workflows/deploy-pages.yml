@@ -1,4 +1,4 @@
-name: Deploy Makkal Connect to GitHub Pages
+name: Deploy Namma Thoguthi MLA to GitHub Pages
 
 on:
   push:
