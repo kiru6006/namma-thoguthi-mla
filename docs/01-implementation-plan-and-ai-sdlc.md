@@ -218,3 +218,26 @@ flowchart LR
 | **Poor rural connectivity in Pennagaram/Eriyur hills** | Medium | Lightweight PWA bundle (<200KB initial JS), aggressive image compression client-side, IndexedDB offline draft queue, SMS fallback. |
 | **Tamil dialect / Tanglish voice transcription errors** | Medium | Mandatory citizen transcript confirmation screen before submit; hybrid Whisper + AI4Bharat evaluation on Dharmapuri dialect samples. |
 | **AI hallucination in Ask Constituency AI** | High | Strict Read-Only SQL/RAG grounding with mandatory record ID citations; hard-refusal prompt when data is absent. |
+
+---
+
+## 8. BRD v1.0 (`mla-brd02.md`) Gap Audit — Done vs. Pending Implementation Tracker
+
+| # | BRD Section / Req ID | Requirement Summary | Status | Target Phase |
+|---|---|---|---|---|
+| 1 | Sec 2 & 14 (React 19 + FastAPI) | React 19 + TS + Vite + Tailwind PWA (no Angular/Flutter) + FastAPI backend + GH Pages CI | **DONE** | Phase 0 |
+| 2 | Sec 3 (`GEO-01`, `GEO-02`) | Dharmapuri 7 Taluks, 5 ACs, 10 Blocks, 33 Pennagaram/Eriyur GPs + 2 TPs, LGD dual mapping | **DONE** | Phase 0 |
+| 3 | User Core Req (Officials Directory) | All-dept Govt Officials Contact Directory (25+ depts, 34+ officials), `Cmd+K`, 1-click Call/WhatsApp/SMS/Email, transfer/incumbency, outreach log | **DONE** | Phase 2 |
+| 4 | Sec 5 (`CIT-01`, `CIT-02`, `CIT-10`) | Tamil-first Citizen Portal, guest intake without login, zero-login tracking, schemes, emergency, appointments | **DONE** | Phase 1 |
+| 5 | Sec 7 (Authority Portal & SLA) | Department officer workspace, referral accept/return, inspection, ATR, SLA escalation to Collector | **DONE** | Phase 3 |
+| 6 | Sec 12 (AI Triage & Privacy) | Tamil voice simulation, AI triage, PII redaction, duplicate linking, Golden Eval dataset, Ask Constituency AI + Daily Briefing | **DONE** | Phase 4 & 6 |
+| 7 | Sec 11 (`Village 360` & Assets) | Village 360° profile for all 35 local bodies, Public Asset Register with QR codes | **DONE** | Phase 6 |
+| 8 | Sec 15 (PWA & Code Splitting) | Offline PWA manifest + Service Worker + `React.lazy` bundles (<100KB initial JS) | **DONE** | Phase 7 |
+| 9 | **Sec 13 & 15 (`AC-25`) — Mobile Browser View** | **360px mobile-first responsive shell, sticky bottom mobile navigation bar, Maroon/Yellow/Green civic theme (Sec 13), zero horizontal overflow across all screens** | **PENDING** | **Phase 8** |
+| 10 | **Sec 3 (`GEO-03`, `GEO-04`, `AC-03`)** | **Location alias search (e.g. Anchahalli, Billiyanoor, Madhehalli) + "Location not found? Enter text" free-text fallback → Manual Triage** | **PENDING** | **Phase 8** |
+| 11 | **Sec 5 (`CIT-04`, `CIT-06`, `CIT-08`, `CIT-09`, `CIT-12`, `CIT-14`)** | **2-Step Review & Submit + Privacy Notice, Primary + Secondary Category (+ Other), Landmark & Incident Date, Photo/PDF file picker, Copy Token & Downloadable Receipt, Citizen Star Rating/Feedback, Assisted Paper Petition Intake** | **PENDING** | **Phase 8** |
+| 12 | **Sec 7 (`AC-11`, `AC-14`) — Workflow Gates** | **`Pending` state with 7 canonical Blocker Reasons + Next Review Date, Mandatory Evidence/Exception gate before Closure, Rejected/Duplicate state, External/Unconfirmed vs Onboarded Dept badge** | **PENDING** | **Phase 9** |
+| 13 | **Sec 8 & 13.2 (`MLA-08`, `MLA-09`)** | **Global MLA Filter Bar (Local Body, Category, Priority, Overdue), Cohort Closure Pie, Monthly Received/Closed Line Chart, Fund Disposition Pie, CSV Export & Print Report, MLA Commitments / Gram Sabha / Assembly Matters Register** | **PENDING** | **Phase 9** |
+| 14 | **Sec 9 & 10 (`FIN-03`, `AC-17`, `PUB-01`–`05`)** | **Explicit Released-Unspent vs Unreleased Sanction math, GO/Sanction Ref, Citizen-facing Public Transparency Works Showcase with Draft→Review→Publish approval** | **PENDING** | **Phase 10** |
+| 15 | **Sec 14 & 15 (Audit & Verification)** | **Immutable Audit Log Viewer (`audit_logs`), CSV Location Import Staging preview (`GEO-06`), expanded Vitest acceptance suite (`AC-01`–`AC-25`)** | **PENDING** | **Phase 10** |
+
