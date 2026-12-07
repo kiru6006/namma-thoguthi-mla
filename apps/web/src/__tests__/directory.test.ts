@@ -9,8 +9,8 @@ describe('Pennagaram Master Data & Officials Directory Integrity', () => {
     expect(GEO_MASTER.local_bodies).toHaveLength(35);
   });
 
-  it('maps every one of the 27 complaint categories to a valid department with at least one official', () => {
-    expect(CATEGORIES).toHaveLength(27);
+  it('maps every one of the 28 complaint categories (incl. OTHER) to a valid department with at least one official', () => {
+    expect(CATEGORIES).toHaveLength(28);
     const deptCodes = new Set(DEPARTMENTS.map((d) => d.code));
     for (const cat of CATEGORIES) {
       expect(deptCodes.has(cat.dept_code)).toBe(true);

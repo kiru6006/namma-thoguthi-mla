@@ -25,5 +25,6 @@
   { "code": "TELECOM", "name_en": "Telecommunications", "name_ta": "தொலைத்தொடர்பு & இணையம்", "dept_code": "TELECOM", "default_priority": "P3", "subcategories": ["Mobile tower signal", "BharatNet / Fiber internet"] },
   { "code": "TOURISM", "name_en": "Tourism (Hogenakkal)", "name_ta": "சுற்றுலா (ஒகேனக்கல்)", "dept_code": "TOURISM", "default_priority": "P3", "subcategories": ["Tourist facilities", "Sanitation", "Boating safety"] },
   { "code": "CORRUPTION", "name_en": "Vigilance & Anti-Corruption", "name_ta": "ஊழல் தடுப்பு & கண்காணிப்பு", "dept_code": "VIGILANCE", "default_priority": "P1", "subcategories": ["Bribery complaint", "Misuse of public funds"] },
-  { "code": "PUBLIC_INFRA", "name_en": "Public Infrastructure", "name_ta": "பொது உட்கட்டமைப்பு", "dept_code": "DRDA", "default_priority": "P4", "subcategories": ["Community halls", "Burial grounds", "Playgrounds", "Library"] }
+  { "code": "PUBLIC_INFRA", "name_en": "Public Infrastructure", "name_ta": "பொது உட்கட்டமைப்பு", "dept_code": "DRDA", "default_priority": "P4", "subcategories": ["Community halls", "Burial grounds", "Playgrounds", "Library"] },
+  { "code": "OTHER", "name_en": "Other / Unclassified", "name_ta": "பிற புகார்கள்", "dept_code": "DRDA", "default_priority": "P3", "subcategories": ["General petition", "Manual triage required"] }
 ]

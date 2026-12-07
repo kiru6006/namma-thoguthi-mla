@@ -7,7 +7,9 @@ export type PortalMode =
   | 'authority'
   | 'projects'
   | 'village360'
-  | 'askai';
+  | 'askai'
+  | 'public'
+  | 'admin';
 
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3' | 'P4';
 
@@ -28,10 +30,21 @@ export type ComplaintStatus =
   | 'ACKNOWLEDGED'
   | 'INSPECTION_PLANNED'
   | 'IN_PROGRESS'
+  | 'PENDING'
   | 'RESOLUTION_SUBMITTED'
   | 'VERIFIED'
   | 'CLOSED'
-  | 'REOPENED';
+  | 'REOPENED'
+  | 'REJECTED';
+
+export type BlockerReason =
+  | 'CITIZEN_INFO_NEEDED'
+  | 'WRONG_JURISDICTION'
+  | 'DEPT_DEPENDENCY'
+  | 'FUNDING_UNAVAILABLE'
+  | 'LAND_LEGAL_APPROVAL'
+  | 'PROCUREMENT_SANCTION'
+  | 'WEATHER_FIELD_CONSTRAINTS';
 
 export interface LocalBody {
   id: string;
@@ -113,6 +126,12 @@ export interface StatusHistoryEntry {
   at: string;
 }
 
+export interface AttachmentMeta {
+  name: string;
+  type: string;
+  size_kb: number;
+}
+
 export interface Complaint {
   id: string;
   reference_no: string;
@@ -120,8 +139,12 @@ export interface Complaint {
   constituency_id: string;
   local_body_id: string;
   habitation: string;
+  unknown_location_text?: string;
+  landmark?: string;
+  incident_date?: string;
   request_type: RequestType;
   category_code: string;
+  secondary_category_code?: string;
   priority: Priority;
   status: ComplaintStatus;
   description_ta: string;
@@ -130,13 +153,19 @@ export interface Complaint {
   citizen_mobile?: string;
   affected_people_est?: number;
   is_confidential: boolean;
+  intake_source?: 'GUEST_WEB' | 'ASSISTED_PAPER_PETITION';
+  attachments?: AttachmentMeta[];
   gps?: { lat: number; lng: number };
   assigned_dept_code: string;
   assigned_officer_id?: string;
   referral_ref_no?: string;
+  referral_channel_mode?: 'ONBOARDED_PORTAL' | 'EXTERNAL_UNCONFIRMED';
+  blocker_reason?: BlockerReason;
+  pending_next_review?: string;
   inspection_note?: string;
   resolution_note?: string;
   citizen_rating?: number;
+  citizen_feedback_note?: string;
   ai_confidence?: number;
   duplicate_of_ref?: string;
   sla_hours_remaining: number;
@@ -153,15 +182,18 @@ export interface Project {
   title_en: string;
   title_ta: string;
   fund_source: string;
+  go_sanction_ref?: string;
   linked_complaints: number;
   beneficiary_households: number;
   estimated_lakhs: number;
   sanctioned_lakhs: number;
   released_lakhs: number;
+  committed_lakhs?: number;
   spent_lakhs: number;
   physical_pct: number;
   blocker?: string;
   status: 'PROPOSED' | 'SANCTIONED' | 'ONGOING' | 'COMPLETED';
+  publish_state?: 'DRAFT' | 'REVIEW' | 'PUBLISHED';
 }
 
 export interface GovtScheme {
@@ -198,4 +230,24 @@ export interface AppointmentRequest {
   preferred_date: string;
   status: 'REQUESTED' | 'CONFIRMED';
   created_at: string;
+}
+
+export interface CommitmentItem {
+  id: string;
+  type: 'MLA_COMMITMENT' | 'GRAM_SABHA' | 'ASSEMBLY_QUESTION';
+  local_body_id: string;
+  title: string;
+  date: string;
+  status: 'OPEN' | 'IN_PROGRESS' | 'FULFILLED';
+  reference_no?: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  actor: string;
+  action: string;
+  entity_type: string;
+  entity_ref: string;
+  note: string;
+  at: string;
 }

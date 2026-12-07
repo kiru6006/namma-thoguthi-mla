@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
   body {
+    overflow-x: hidden;
     font-family: 'Noto Sans Tamil', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@media print {
+  header,
+  nav,
+  footer,
+  button {
+    display: none !important;
   }
 }

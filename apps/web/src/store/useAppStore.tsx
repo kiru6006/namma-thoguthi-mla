@@ -10,6 +10,9 @@ import {
 } from '../data/seed';
 import type {
   AppointmentRequest,
+  AttachmentMeta,
+  AuditEvent,
+  CommitmentItem,
   Complaint,
   ComplaintStatus,
   GovtScheme,
@@ -24,19 +27,93 @@ import type {
   RequestType,
 } from '../types/domain';
 
-const STORAGE_KEY = 'makkal_connect_state_v1';
+const STORAGE_KEY = 'makkal_connect_state_v2';
+
+export const LOCATION_ALIASES: Record<string, string[]> = {
+  'lb-gp-anjehalli': ['Anchahalli'],
+  'lb-gp-biliyanoor': ['Billiyanoor'],
+  'lb-gp-kalappampadi': ['Kalappambadi'],
+  'lb-gp-manjanaickanahalli': ['Manjinaikanahalli'],
+  'lb-gp-madehalli': ['Madhehalli'],
+  'lb-gp-pallipatty': ['Pallipatti'],
+  'lb-gp-panaikulam': ['Panikulam'],
+  'lb-gp-senganoor': ['Senganur'],
+  'lb-gp-thithiyopanahalli': ['Thithiyoppanahalli'],
+  'lb-gp-bathrahalli': ['Badrahalli'],
+  'lb-gp-dhonnakuttahalli': ['Donnakuttahalli'],
+  'lb-gp-gendayanahalli': ['Gendenahalli'],
+  'lb-gp-ramagondahalli': ['Ramakondahalli'],
+  'lb-gp-sunjalnatham': ['Sunchalnatham'],
+};
+
+const INITIAL_COMMITMENTS: CommitmentItem[] = [
+  {
+    id: 'cmt-1',
+    type: 'MLA_COMMITMENT',
+    local_body_id: 'lb-gp-koothapadi',
+    title: 'Replace 2.2 km Hogenakkal feeder drinking water pipeline before summer',
+    date: '2026-11-15',
+    status: 'IN_PROGRESS',
+    reference_no: 'CMT-058-2026-014',
+  },
+  {
+    id: 'cmt-2',
+    type: 'GRAM_SABHA',
+    local_body_id: 'lb-gp-perumbalai',
+    title: 'Gram Sabha Resolution #12: Strengthen Perumbalai–Palar school bus road & culvert',
+    date: '2026-10-02',
+    status: 'IN_PROGRESS',
+    reference_no: 'GS-PRB-2026-12',
+  },
+  {
+    id: 'cmt-3',
+    type: 'ASSEMBLY_QUESTION',
+    local_body_id: 'lb-tp-pennagaram',
+    title: 'TN Assembly Starred Question: Upgrade Pennagaram GH trauma & anti-venom unit',
+    date: '2026-09-18',
+    status: 'FULFILLED',
+    reference_no: 'TNLA-Q-2026-419',
+  },
+];
+
+const INITIAL_AUDITS: AuditEvent[] = [
+  {
+    id: 'aud-1',
+    actor: 'MLA Office Admin',
+    action: 'COMPLAINT_REFERRED',
+    entity_type: 'COMPLAINT',
+    entity_ref: 'PN-058-2026-000124',
+    note: 'External referral issued to AE TWAD Pennagaram (MLA-PNG-REF-2026-0088)',
+    at: '2026-12-05T09:10:00Z',
+  },
+  {
+    id: 'aud-2',
+    actor: 'A. Velmurugan (AE TANGEDCO)',
+    action: 'STATUS_TRANSITION',
+    entity_type: 'COMPLAINT',
+    entity_ref: 'PN-058-2026-000123',
+    note: 'Transitioned REFERRED -> IN_PROGRESS for P0 live wire safety risk',
+    at: '2026-12-07T07:05:00Z',
+  },
+];
 
 interface SubmitComplaintInput {
   local_body_id: string;
   habitation: string;
+  unknown_location_text?: string;
+  landmark?: string;
+  incident_date?: string;
   request_type: RequestType;
   category_code: string;
+  secondary_category_code?: string;
   description_ta: string;
   description_en: string;
   citizen_name?: string;
   citizen_mobile?: string;
   affected_people_est?: number;
   is_confidential: boolean;
+  intake_source?: 'GUEST_WEB' | 'ASSISTED_PAPER_PETITION';
+  attachments?: AttachmentMeta[];
   gps?: { lat: number; lng: number };
   priorityOverride?: Priority;
   aiConfidence?: number;
@@ -68,6 +145,8 @@ interface AppContextValue {
   schemes: GovtScheme[];
   assets: PublicAsset[];
   appointments: AppointmentRequest[];
+  commitments: CommitmentItem[];
+  auditLogs: AuditEvent[];
   isOffline: boolean;
   offlineQueueCount: number;
   submitComplaint: (input: SubmitComplaintInput) => Complaint;
@@ -78,6 +157,7 @@ interface AppContextValue {
     note: string,
     extra?: Partial<Complaint>
   ) => void;
+  submitCitizenFeedback: (complaintId: string, rating: number, note: string) => void;
   dispatchOutreach: (input: DispatchOutreachInput) => OutreachLog;
   updateOfficialIncumbent: (
     officialId: string,
@@ -85,6 +165,8 @@ interface AppContextValue {
   ) => void;
   addOfficial: (official: Omit<Official, 'id' | 'post_id' | 'verified_at'>) => Official;
   convertComplaintToProject: (complaint: Complaint, estimatedLakhs: number, fundSource: string) => Project;
+  updateProjectPublishState: (projectId: string, nextState: 'DRAFT' | 'REVIEW' | 'PUBLISHED') => void;
+  addCommitment: (item: Omit<CommitmentItem, 'id'>) => void;
   requestAppointment: (req: Omit<AppointmentRequest, 'id' | 'status' | 'created_at'>) => AppointmentRequest;
   resolveOfficialsForComplaint: (categoryCode: string) => Official[];
   resetDemoData: () => void;
@@ -98,6 +180,17 @@ interface PersistedState {
   outreachLogs: OutreachLog[];
   projects: Project[];
   appointments: AppointmentRequest[];
+  commitments: CommitmentItem[];
+  auditLogs: AuditEvent[];
+}
+
+function hydrateProjects(): Project[] {
+  return INITIAL_PROJECTS.map((p, i) => ({
+    ...p,
+    go_sanction_ref: p.go_sanction_ref ?? `GO(Ms).No.${104 + i * 7}/RDPR/2026`,
+    committed_lakhs: p.committed_lakhs ?? Number(Math.min(p.released_lakhs, p.spent_lakhs + 1.2).toFixed(1)),
+    publish_state: p.status === 'COMPLETED' ? 'PUBLISHED' : i === 0 ? 'PUBLISHED' : 'REVIEW',
+  }));
 }
 
 function loadInitial(): PersistedState {
@@ -109,19 +202,23 @@ function loadInitial(): PersistedState {
         complaints: parsed.complaints?.length ? parsed.complaints : INITIAL_COMPLAINTS,
         officials: parsed.officials?.length ? parsed.officials : INITIAL_OFFICIALS,
         outreachLogs: parsed.outreachLogs?.length ? parsed.outreachLogs : INITIAL_OUTREACH_LOGS,
-        projects: parsed.projects?.length ? parsed.projects : INITIAL_PROJECTS,
+        projects: parsed.projects?.length ? parsed.projects : hydrateProjects(),
         appointments: parsed.appointments ?? [],
+        commitments: parsed.commitments?.length ? parsed.commitments : INITIAL_COMMITMENTS,
+        auditLogs: parsed.auditLogs?.length ? parsed.auditLogs : INITIAL_AUDITS,
       };
     }
   } catch {
-    // ignore storage errors
+    // ignore
   }
   return {
     complaints: INITIAL_COMPLAINTS,
     officials: INITIAL_OFFICIALS,
     outreachLogs: INITIAL_OUTREACH_LOGS,
-    projects: INITIAL_PROJECTS,
+    projects: hydrateProjects(),
     appointments: [],
+    commitments: INITIAL_COMMITMENTS,
+    auditLogs: INITIAL_AUDITS,
   };
 }
 
@@ -135,6 +232,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [outreachLogs, setOutreachLogs] = useState<OutreachLog[]>(initial.outreachLogs);
   const [projects, setProjects] = useState<Project[]>(initial.projects);
   const [appointments, setAppointments] = useState<AppointmentRequest[]>(initial.appointments);
+  const [commitments, setCommitments] = useState<CommitmentItem[]>(initial.commitments);
+  const [auditLogs, setAuditLogs] = useState<AuditEvent[]>(initial.auditLogs);
   const [isOffline, setIsOffline] = useState<boolean>(typeof navigator !== 'undefined' ? !navigator.onLine : false);
   const [offlineQueueCount, setOfflineQueueCount] = useState<number>(0);
 
@@ -142,12 +241,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ complaints, officials, outreachLogs, projects, appointments })
+        JSON.stringify({ complaints, officials, outreachLogs, projects, appointments, commitments, auditLogs })
       );
     } catch {
-      // ignore quota errors
+      // ignore
     }
-  }, [complaints, officials, outreachLogs, projects, appointments]);
+  }, [complaints, officials, outreachLogs, projects, appointments, commitments, auditLogs]);
 
   useEffect(() => {
     const onOnline = () => {
@@ -171,6 +270,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const appendAudit = (actor: string, action: string, entity_type: string, entity_ref: string, note: string) => {
+    setAuditLogs((prev) => [
+      { id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, actor, action, entity_type, entity_ref, note, at: new Date().toISOString() },
+      ...prev,
+    ]);
+  };
+
   const resolveOfficialsForComplaint = (categoryCode: string): Official[] => {
     const cat = CATEGORIES.find((c) => c.code === categoryCode);
     const deptCode = cat?.dept_code ?? 'DRDA';
@@ -189,50 +295,76 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const trackingCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const priority: Priority =
       input.priorityOverride ?? (input.request_type === 'EMERGENCY' ? 'P0' : cat?.default_priority ?? 'P2');
-    const deptCode = cat?.dept_code ?? 'DRDA';
-    const matchedOfficial = officials.find((o) => o.dept_code === deptCode && o.tier <= 2) ?? officials.find((o) => o.dept_code === deptCode);
+    const deptCode = input.unknown_location_text ? 'DRDA' : cat?.dept_code ?? 'DRDA';
+    const matchedOfficial =
+      officials.find((o) => o.dept_code === deptCode && o.tier <= 2) ??
+      officials.find((o) => o.dept_code === deptCode);
     const now = new Date().toISOString();
 
     const slaHoursMap: Record<Priority, number> = { P0: 2, P1: 4, P2: 24, P3: 48, P4: 168 };
+    const isManualTriage = Boolean(input.unknown_location_text) || input.category_code === 'OTHER';
+
     const created: Complaint = {
       id: `cmp-${Date.now()}`,
       reference_no: refNo,
       tracking_code: trackingCode,
       constituency_id: 'ac-058',
       local_body_id: input.local_body_id,
-      habitation: input.habitation,
+      habitation: input.unknown_location_text ? `Unverified: ${input.unknown_location_text}` : input.habitation,
+      unknown_location_text: input.unknown_location_text,
+      landmark: input.landmark,
+      incident_date: input.incident_date,
       request_type: input.request_type,
       category_code: input.category_code,
+      secondary_category_code: input.secondary_category_code,
       priority,
-      status: 'AI_CLASSIFIED',
+      status: isManualTriage ? 'REGISTERED' : 'AI_CLASSIFIED',
       description_ta: input.description_ta || input.description_en,
       description_en: input.description_en || input.description_ta,
       citizen_name: input.citizen_name,
       citizen_mobile: input.citizen_mobile,
       affected_people_est: input.affected_people_est,
       is_confidential: input.is_confidential,
+      intake_source: input.intake_source ?? 'GUEST_WEB',
+      attachments: input.attachments,
       gps: input.gps,
       assigned_dept_code: deptCode,
       assigned_officer_id: matchedOfficial?.id,
-      ai_confidence: input.aiConfidence ?? 0.92,
+      ai_confidence: input.aiConfidence ?? (isManualTriage ? 0.5 : 0.92),
       duplicate_of_ref: input.duplicateOfRef,
       sla_hours_remaining: slaHoursMap[priority],
       created_at: now,
       history: [
-        { status: 'REGISTERED', by: 'Citizen Portal', note: 'Submitted online', at: now },
         {
-          status: 'AI_CLASSIFIED',
-          by: 'LangGraph Triage',
-          note: `Auto-classified ${input.category_code} (${priority}) → ${deptCode}`,
+          status: 'REGISTERED',
+          by: input.intake_source === 'ASSISTED_PAPER_PETITION' ? 'Assisted Paper Petition' : 'Citizen Portal',
+          note: input.unknown_location_text
+            ? `Unknown locality entered ("${input.unknown_location_text}") — queued for manual triage`
+            : 'Submitted online',
           at: now,
         },
+        ...(!isManualTriage
+          ? [
+              {
+                status: 'AI_CLASSIFIED' as ComplaintStatus,
+                by: 'LangGraph Triage',
+                note: `Auto-classified ${input.category_code} (${priority}) → ${deptCode}`,
+                at: now,
+              },
+            ]
+          : []),
       ],
     };
 
-    if (isOffline) {
-      setOfflineQueueCount((c) => c + 1);
-    }
+    if (isOffline) setOfflineQueueCount((c) => c + 1);
     setComplaints((prev) => [created, ...prev]);
+    appendAudit(
+      input.intake_source === 'ASSISTED_PAPER_PETITION' ? 'Assisted Operator' : 'Citizen/Guest',
+      'COMPLAINT_SUBMITTED',
+      'COMPLAINT',
+      refNo,
+      `Priority ${priority} · ${input.category_code}`
+    );
     return created;
   };
 
@@ -244,6 +376,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     extra?: Partial<Complaint>
   ) => {
     const now = new Date().toISOString();
+    const target = complaints.find((c) => c.id === complaintId);
     setComplaints((prev) =>
       prev.map((c) =>
         c.id === complaintId
@@ -256,6 +389,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : c
       )
     );
+    if (target) {
+      appendAudit(by, 'STATUS_TRANSITION', 'COMPLAINT', target.reference_no, `${target.status} -> ${nextStatus}: ${note}`);
+    }
+  };
+
+  const submitCitizenFeedback = (complaintId: string, rating: number, note: string) => {
+    const target = complaints.find((c) => c.id === complaintId);
+    setComplaints((prev) =>
+      prev.map((c) =>
+        c.id === complaintId ? { ...c, citizen_rating: rating, citizen_feedback_note: note } : c
+      )
+    );
+    if (target) {
+      appendAudit('Citizen', 'FEEDBACK_RECORDED', 'COMPLAINT', target.reference_no, `Rated ${rating}/5 — ${note}`);
+    }
   };
 
   const dispatchOutreach = (input: DispatchOutreachInput): OutreachLog => {
@@ -292,13 +440,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
             ...c,
             assigned_officer_id: input.officer_id,
             referral_ref_no: c.referral_ref_no ?? `MLA-PNG-REF-2026-${String(90 + outreachLogs.length).padStart(4, '0')}`,
+            referral_channel_mode: 'EXTERNAL_UNCONFIRMED',
             status: shouldRefer ? 'REFERRED' : c.status,
             history: [
               ...c.history,
               {
                 status: shouldRefer ? 'REFERRED' : c.status,
                 by: 'MLA Office Rapid Outreach',
-                note: `${input.channel} sent to ${officer?.designation_en ?? 'Officer'}`,
+                note: `${input.channel} sent to ${officer?.designation_en ?? 'Officer'} (External / Unconfirmed until dept accepts)`,
                 at: now.toISOString(),
               },
             ],
@@ -307,6 +456,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
     }
 
+    appendAudit(
+      'MLA Office',
+      'OFFICIAL_OUTREACH',
+      'OFFICIAL',
+      input.complaint_ref ?? officer?.post_id ?? 'DIRECTORY',
+      `${input.channel} dispatched to ${officer?.full_name_en ?? 'Official'}`
+    );
     return log;
   };
 
@@ -315,28 +471,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     updates: Partial<Pick<Official, 'full_name_en' | 'full_name_ta' | 'mobile_primary' | 'whatsapp_number' | 'is_acting'>>
   ) => {
     const today = new Date().toISOString().slice(0, 10);
-    setOfficials((prev) =>
-      prev.map((o) => (o.id === officialId ? { ...o, ...updates, verified_at: today } : o))
-    );
+    setOfficials((prev) => prev.map((o) => (o.id === officialId ? { ...o, ...updates, verified_at: today } : o)));
+    appendAudit('MLA Office Admin', 'INCUMBENT_UPDATED', 'OFFICIAL', officialId, `Updated officer to ${updates.full_name_en ?? 'new contact'}`);
   };
 
   const addOfficial = (official: Omit<Official, 'id' | 'post_id' | 'verified_at'>): Official => {
     const id = `off-custom-${Date.now()}`;
-    const created: Official = {
-      ...official,
-      id,
-      post_id: `post-${id}`,
-      verified_at: new Date().toISOString().slice(0, 10),
-    };
+    const created: Official = { ...official, id, post_id: `post-${id}`, verified_at: new Date().toISOString().slice(0, 10) };
     setOfficials((prev) => [created, ...prev]);
+    appendAudit('MLA Office Admin', 'OFFICIAL_ADDED', 'OFFICIAL', id, `${official.designation_en} (${official.full_name_en})`);
     return created;
   };
 
-  const convertComplaintToProject = (
-    complaint: Complaint,
-    estimatedLakhs: number,
-    fundSource: string
-  ): Project => {
+  const convertComplaintToProject = (complaint: Complaint, estimatedLakhs: number, fundSource: string): Project => {
     const code = `PN-${complaint.assigned_dept_code.slice(0, 4)}-${String(projects.length + 15).padStart(3, '0')}`;
     const created: Project = {
       id: `prj-${Date.now()}`,
@@ -347,32 +494,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
       title_en: `Work for ${complaint.reference_no}: ${complaint.description_en.slice(0, 60)}`,
       title_ta: complaint.description_ta.slice(0, 70),
       fund_source: fundSource,
+      go_sanction_ref: 'PROPOSED / AWAITING SANCTION',
       linked_complaints: 1,
       beneficiary_households: Math.max(20, Math.round((complaint.affected_people_est ?? 100) / 4)),
       estimated_lakhs: estimatedLakhs,
       sanctioned_lakhs: 0,
       released_lakhs: 0,
+      committed_lakhs: 0,
       spent_lakhs: 0,
       physical_pct: 0,
       status: 'PROPOSED',
+      publish_state: 'DRAFT',
     };
     setProjects((prev) => [created, ...prev]);
     updateComplaintStatus(
       complaint.id,
       'IN_PROGRESS',
       'MLA Command Centre',
-      `Converted to Development Project ${code} (${fundSource})`
+      `Linked to Development Project ${code} (${fundSource}) — case remains open until verified restoration`
     );
     return created;
   };
 
+  const updateProjectPublishState = (projectId: string, nextState: 'DRAFT' | 'REVIEW' | 'PUBLISHED') => {
+    const p = projects.find((x) => x.id === projectId);
+    setProjects((prev) => prev.map((x) => (x.id === projectId ? { ...x, publish_state: nextState } : x)));
+    if (p) appendAudit('Public Content Reviewer', 'PUBLICATION_STATE', 'PROJECT', p.project_code, `Set to ${nextState}`);
+  };
+
+  const addCommitment = (item: Omit<CommitmentItem, 'id'>) => {
+    const created: CommitmentItem = { ...item, id: `cmt-${Date.now()}` };
+    setCommitments((prev) => [created, ...prev]);
+    appendAudit('MLA Office', 'COMMITMENT_RECORDED', item.type, item.reference_no ?? created.id, item.title);
+  };
+
   const requestAppointment = (req: Omit<AppointmentRequest, 'id' | 'status' | 'created_at'>): AppointmentRequest => {
-    const created: AppointmentRequest = {
-      ...req,
-      id: `apt-${Date.now()}`,
-      status: 'REQUESTED',
-      created_at: new Date().toISOString(),
-    };
+    const created: AppointmentRequest = { ...req, id: `apt-${Date.now()}`, status: 'REQUESTED', created_at: new Date().toISOString() };
     setAppointments((prev) => [created, ...prev]);
     return created;
   };
@@ -382,8 +539,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setComplaints(INITIAL_COMPLAINTS);
     setOfficials(INITIAL_OFFICIALS);
     setOutreachLogs(INITIAL_OUTREACH_LOGS);
-    setProjects(INITIAL_PROJECTS);
+    setProjects(hydrateProjects());
     setAppointments([]);
+    setCommitments(INITIAL_COMMITMENTS);
+    setAuditLogs(INITIAL_AUDITS);
   };
 
   return (
@@ -402,14 +561,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         schemes: INITIAL_SCHEMES,
         assets: INITIAL_ASSETS,
         appointments,
+        commitments,
+        auditLogs,
         isOffline,
         offlineQueueCount,
         submitComplaint,
         updateComplaintStatus,
+        submitCitizenFeedback,
         dispatchOutreach,
         updateOfficialIncumbent,
         addOfficial,
         convertComplaintToProject,
+        updateProjectPublishState,
+        addCommitment,
         requestAppointment,
         resolveOfficialsForComplaint,
         resetDemoData,

@@ -29,7 +29,7 @@ function Shell() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
       <OfficialCommandPalette />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-8">
         <Suspense
           fallback={
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
