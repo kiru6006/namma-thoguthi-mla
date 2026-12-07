@@ -1,5 +1,8 @@
 import { Navbar } from './components/Navbar';
 import { CitizenPortal } from './features/citizen/CitizenPortal';
+import { MlaCommandCentre } from './features/mla-command/MlaCommandCentre';
+import { OfficialCommandPalette } from './features/officials/OfficialCommandPalette';
+import { OfficialsDirectory } from './features/officials/OfficialsDirectory';
 import { AppProvider, useAppStore } from './store/useAppStore';
 
 function Shell() {
@@ -7,12 +10,14 @@ function Shell() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
+      <OfficialCommandPalette />
       <main className="mx-auto max-w-7xl px-4 py-6">
-        {portal === 'citizen' ? (
-          <CitizenPortal />
-        ) : (
+        {portal === 'citizen' && <CitizenPortal />}
+        {portal === 'mla' && <MlaCommandCentre />}
+        {portal === 'officials' && <OfficialsDirectory />}
+        {!['citizen', 'mla', 'officials'].includes(portal) && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-            Module <strong>{portal}</strong> loading in next phase...
+            Module <strong>{portal}</strong> coming in next phase...
           </div>
         )}
       </main>
