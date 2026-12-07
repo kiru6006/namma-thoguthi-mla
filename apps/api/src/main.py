@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.modules.ai_governance import triage_complaint
+from src.modules.digital_atlas import router as atlas_router
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_DIR = ROOT_DIR / "data" / "seed"
@@ -43,6 +44,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(atlas_router)
 
 
 class ComplaintCreate(BaseModel):
@@ -57,6 +59,8 @@ class ComplaintCreate(BaseModel):
     citizen_mobile: str | None = None
     affected_people_est: int | None = None
     is_confidential: bool = False
+    facility_id: str | None = None
+    asset_id: str | None = None
 
 
 class OutreachDispatchRequest(BaseModel):

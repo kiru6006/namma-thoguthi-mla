@@ -38,3 +38,23 @@ def test_officials_directory_resolve_and_outreach() -> None:
     )
     assert dispatch.status_code == 200
     assert dispatch.json()["delivery_status"] == "SENT"
+
+
+def test_digital_atlas_and_tourism_safety() -> None:
+    cats = client.get("/api/v1/directory/categories")
+    assert cats.status_code == 200
+    assert len(cats.json()) == 32
+
+    facs = client.get("/api/v1/directory/facilities")
+    assert facs.status_code == 200
+    assert facs.json()["total"] == 26
+
+    # DIR-14: Trekking without permit is never bookable
+    attrs = client.get("/api/v1/tourism/attractions").json()
+    trek = next(a for a in attrs if a["experience_type"] == "TREKKING")
+    assert trek["bookable"] is False
+
+    # DIR-11: Coverage denominator unknown => coverage_pct is None, not 0
+    cov = client.get("/api/v1/admin/directory/coverage").json()
+    assert cov["denominator_known"] is False
+    assert cov["coverage_pct"] is None
