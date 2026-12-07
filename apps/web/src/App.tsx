@@ -4,6 +4,7 @@ import { CitizenPortal } from './features/citizen/CitizenPortal';
 import { MlaCommandCentre } from './features/mla-command/MlaCommandCentre';
 import { OfficialCommandPalette } from './features/officials/OfficialCommandPalette';
 import { OfficialsDirectory } from './features/officials/OfficialsDirectory';
+import { ProjectsFundsModule } from './features/projects-funds/ProjectsFundsModule';
 import { AppProvider, useAppStore } from './store/useAppStore';
 
 function Shell() {
@@ -17,7 +18,8 @@ function Shell() {
         {portal === 'mla' && <MlaCommandCentre />}
         {portal === 'officials' && <OfficialsDirectory />}
         {portal === 'authority' && <AuthorityPortal />}
-        {!['citizen', 'mla', 'officials', 'authority'].includes(portal) && (
+        {portal === 'projects' && <ProjectsFundsModule />}
+        {!['citizen', 'mla', 'officials', 'authority', 'projects'].includes(portal) && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
             Module <strong>{portal}</strong> coming in next phase...
           </div>
