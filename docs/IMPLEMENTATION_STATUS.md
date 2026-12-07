@@ -7,27 +7,34 @@
 
 ---
 
-## 1. Repository Audit & BRD v2.0 Work Package Plan (Done vs Partial vs Missing)
+## 1. Work Package Completion Matrix (WP0–WP8)
 
-| Package | BRD v2.0 Scope | Status | Notes / Evidence |
+| Package | BRD v2.0 Scope | Status | Verification / Commit |
 |---|---|---|---|
-| **Baseline v1.0** (Sec 1–17) | Citizen 2-step intake, zero-login tracking, Tamil voice/AI triage, 35 Pennagaram local bodies, 28 categories, Officials Directory + Rapid Outreach, Authority Portal + closure evidence gate (`AC-14`), MLA Command 4 charts + CSV/Print, Projects/Funds (`AC-17`), Village 360 + Asset QR, Public Portal (`PUB-01..05`), Admin Audit, 360px Mobile Bottom Nav | **DONE** | Verified in commits `df60ae3`–`88dedba` (5/5 Vitest passing) |
-| **WP0** | Canonical `docs/BRD_v2.0.md`, Repository Audit, Migration Plan, `docs/IMPLEMENTATION_STATUS.md` | **IN PROGRESS** | Creating canonical baseline & SQL migration `002_digital_atlas.sql` |
-| **WP1** | Digital Atlas schema (23 extension tables), 32-domain taxonomy, 26 official Section 18.3 named seed records (`SOURCE_LISTED` / `HISTORICAL` / `CANDIDATE`, null coords/hours where unverified), FastAPI endpoints (Sec 22) | **IN PROGRESS** | `data/seed/atlas_seed.json` + `apps/api/src/modules/digital_atlas.py` |
-| **WP2** | Admin CSV/JSON Staging Import, Validation (`DIR-06`), Atomic Publish (`DIR-07`), Facility Verification, Public Correction Moderation (`DIR-18`) | **PENDING** | Next after WP1 |
-| **WP3** | Public Digital Atlas Directory UI (bilingual search, 32 category tiles, list/map fallback `DIR-04`, outside-AC referral badge `DIR-03`, Facility Detail + Correction form) | **PENDING** | Next after WP2 |
-| **WP4** | Facility-linked Complaints (`facility_id` / `asset_id` `DIR-09`), Jurisdiction confirmation (`DIR-10`), Institution 360 (`DIR-12`) | **PENDING** | Next after WP3 |
-| **WP5** | MLA Service Coverage & Resource Intelligence Dashboard (`DIR-11` unknown denominator handling, validation chart, action queue) | **PENDING** | Next after WP4 |
-| **WP6** | Tourism, Forest Safety & River Economy (`DIR-13` closure override, `DIR-14` non-bookable trekking without permit, `DIR-24` no sensitive wildlife coords) | **PENDING** | Next after WP5 |
-| **WP7** | Agriculture, Produce & Dated Market Prices (`DIR-15` stale warnings) + Consented SHG/FPO Organisations (`DIR-16`, `DIR-17`) | **PENDING** | Next after WP6 |
-| **WP8** | Full Regression + `DIR-01`–`DIR-25` Acceptance Tests (Vitest + Pytest), 360px Mobile QA, GH Pages Deployment | **PENDING** | Final release gate |
+| **Baseline v1.0** (Sec 1–17) | Citizen 2-step intake, zero-login tracking, Tamil voice/AI triage, 35 Pennagaram local bodies, 28 categories, Officials Directory + 1-click Rapid Outreach, Authority Portal + closure evidence gate (`AC-14`), MLA Command 4 charts + CSV/Print, Projects/Funds (`AC-17`), Village 360 + Asset QR, Public Portal (`PUB-01..05`), Admin Audit, 360px Mobile Bottom Nav | **DONE** | `df60ae3`–`88dedba` |
+| **WP0** | Canonical `docs/BRD_v2.0.md`, Repository Audit, Migration Plan, `docs/IMPLEMENTATION_STATUS.md` | **DONE** | `edec3f7` |
+| **WP1** | Digital Atlas PostGIS SQL migration (`002_digital_atlas.sql`), 32-domain taxonomy, 26 exact Section 18.3 named seed facilities (`SOURCE_LISTED`/`HISTORICAL`/`CANDIDATE`, null unverified coords/hours/contacts), all Section 22 FastAPI endpoints | **DONE** | `edec3f7` |
+| **WP2** | Admin CSV Staging Import, Validation (`DIR-06`), Atomic Publish (`DIR-07`), Facility Verification, Public Correction Moderation (`DIR-18`), Tourism Safety Closure Publisher (`DIR-13`) | **DONE** | `3f31bbb` |
+| **WP3** | Constituency Digital Atlas UI (bilingual search, 32 category tiles, list/map fallback `DIR-04`, outside-AC referral badge `DIR-03`, Facility Detail Drawer + Moderated Correction form) | **DONE** | `3f31bbb` |
+| **WP4** | Facility-linked Complaints (`facility_id` / `asset_id` `DIR-09`), Jurisdiction confirmation (`DIR-10`), Institution 360 (`DIR-12`) | **DONE** | `e4e0107` |
+| **WP5** | MLA Service Coverage & Resource Intelligence Dashboard (`DIR-11` explicit `Unknown` denominator handling, verification stacked chart, stewardship action queue) | **DONE** | `e4e0107` |
+| **WP6** | Tourism, Forest Safety & River Economy (`DIR-13` active closure override disabling booking, `DIR-14` non-bookable trekking without TN Forest 2018 permit, `DIR-24` no sensitive wildlife coords) | **DONE** | `84c64c0` |
+| **WP7** | Agriculture, Local Produce Taxonomy, Dated Market Prices (`DIR-15` stale/synthetic warnings) & Consented SHG/FPO Organisations (`DIR-16`, `DIR-17`) | **DONE** | `84c64c0` |
+| **WP8** | Full Regression + `DIR-01`–`DIR-25` Vitest Acceptance Suite (9/9 passing), FastAPI Pytest suite, 360px Mobile Responsive QA, GitHub Pages Auto-Deploy | **DONE** | Final WP8 commit |
 
 ---
 
-## 2. Known External Data & Operational Blockers (Non-Code Dependencies)
+## 2. QA Evidence Summary
+- **Frontend Unit & Acceptance Tests (`vitest run`)**: 3 test suites (`aiTriage.test.ts`, `directory.test.ts`, `atlas.test.ts`) — **9/9 tests passing**.
+- **Production Bundle (`tsc -b && vite build`)**: Zero TypeScript errors, zero Vite warnings, lazy code-split chunks across all 13 portal views, 360px mobile bottom tab bar + overflow-safe layout.
+- **Backend API (`apps/api/tests/test_api.py`)**: Covers health, geo master, officials directory resolve/outreach, 32 atlas categories, 26 facilities, `DIR-14` trekking non-bookable rule, and `DIR-11` unknown coverage denominator.
 
-Per BRD v2.0 Sections 17, 18.3, 18.4, and 24.4, the following require official stakeholder exports before production launch (and are **never fabricated** in code):
+---
+
+## 3. Remaining External Data & Production Launch Blockers (Non-Code)
+
+Per BRD v2.0 Sections 17, 18.3, 18.4, and 24.4, these operational dependencies require certified government exports prior to production cutover (never fabricated in code):
 1. Certified AC 058 electoral-to-habitation crosswalk (LGD + ECI rolls).
-2. Complete facility censuses for Schools (UDISE+), Colleges (AISHE/AICTE), Health Facilities (HFR), Fair Price Shops (192 taluk-level TNPDS records without AC-level census), Anganwadis (ICDS), e-Sevai (TNeGA), and SHGs (TNCDW).
-3. Verified GPS coordinates, operating hours, and official public contact numbers for `SOURCE_LISTED` / `CANDIDATE` facilities (kept `null` until field-verified).
-4. Live external integrations (WhatsApp Business API, DLT SMS, Agmarknet price feed, Forest Dept trekking permits) remain disabled-by-default adapters.
+2. Official departmental facility censuses: Schools (UDISE+), Colleges (AISHE/AICTE), Health Facilities (HFR), 192 Taluk Fair Price Shops (TNPDS by FPS code), Anganwadis (ICDS), e-Sevai (TNeGA), SHGs (TNCDW), and FPOs (SFAC/NABARD).
+3. Field-verified GPS coordinates, operating hours, and public desk contacts for `SOURCE_LISTED` / `CANDIDATE` facilities.
+4. Production credentials & legal/DPDP approvals for WhatsApp Business API, DLT SMS, Agmarknet live price feed, and TN Forest Dept permit verification.
