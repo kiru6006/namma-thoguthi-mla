@@ -1,40 +1,5 @@
 Dharmapuri District – Taluks / Revenue StructureDharmapuri has 7 Revenue Taluks:
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TalukNotesDharmapuriDistrict HQNallampalliPalacode (Palakkodu)KarimangalamPennagaramMain focus for youHarurPappireddipattiThere are 10 Development Blocks (Panchayat Unions): Dharmapuri, Nallampalli, Pennagaram, Harur, Morappur, Pappireddipatti, Karimangalam, Palacode, Kadathur, Eriyur. Total ~251 Village Panchayats.Pennagaram Constituency focusPennagaram Assembly Constituency largely overlaps with Pennagaram Taluk + Pennagaram Block, plus some adjacent areas and Town Panchayats (Pennagaram TP and Papparapatti TP).Pennagaram Block – Gram Panchayats (official list from district site)
 Acharahalli
 Anjehalli (Anchahalli)
