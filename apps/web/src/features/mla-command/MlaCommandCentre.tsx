@@ -28,6 +28,7 @@ import {
 } from 'recharts';
 import { CATEGORIES, GEO_MASTER } from '../../data/seed';
 import { useAppStore } from '../../store/useAppStore';
+import { useDistrictStore } from '../../store/useDistrictStore';
 import type { CommitmentItem, Complaint } from '../../types/domain';
 
 const MONTHLY_TREND = [
@@ -60,9 +61,12 @@ export function MlaCommandCentre() {
   const [quickMsgSent, setQuickMsgSent] = useState<string>('');
   const [newCommitTitle, setNewCommitTitle] = useState('');
   const [newCommitType, setNewCommitType] = useState<CommitmentItem['type']>('MLA_COMMITMENT');
+  const { activeAc, roleDef, getAcLabel, locationReviewQueue } = useDistrictStore();
 
   const scopedComplaints = useMemo(() => {
     return complaints.filter((c) => {
+      // BRD v3.0 Sec 27: Dynamic AC scope filter (ALL = district aggregate; single AC = strict filter)
+      if (activeAc !== 'ALL' && c.constituency_id !== `ac-${activeAc}`) return false;
       if (localBodyFilter !== 'ALL' && c.local_body_id !== localBodyFilter) return false;
       if (categoryFilter !== 'ALL' && c.category_code !== categoryFilter) return false;
       if (statusFilter === 'OPEN') return c.status !== 'CLOSED' && c.status !== 'REJECTED';
@@ -70,7 +74,7 @@ export function MlaCommandCentre() {
       if (statusFilter === 'CRITICAL') return c.priority === 'P0' || c.priority === 'P1';
       return true;
     });
-  }, [complaints, localBodyFilter, categoryFilter, statusFilter]);
+  }, [complaints, activeAc, localBodyFilter, categoryFilter, statusFilter]);
 
   const selected: Complaint | undefined =
     scopedComplaints.find((c) => c.id === selectedId) ?? scopedComplaints[0] ?? complaints[0];
@@ -135,6 +139,17 @@ export function MlaCommandCentre() {
 
   return (
     <div className="space-y-5">
+      {/* Active AC Context Strip (BRD v3.0 Sec 27) */}
+      <div className="rounded-2xl bg-rose-950 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span className="font-bold text-amber-300">{getAcLabel(activeAc, lang)}</span>{' '}
+          <span className="text-rose-200">· Role: {roleDef.labelEn}</span>
+        </div>
+        <div className="text-rose-100">
+          Pending District Location Review Queue: <strong>{locationReviewQueue.filter((q) => q.status === 'PENDING').length}</strong>
+        </div>
+      </div>
+
       {/* Global Filter & Export Bar (MLA-09) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">

@@ -21,6 +21,7 @@ import { CATEGORIES, DEPARTMENTS, GEO_MASTER } from '../../data/seed';
 import { runAiTriage } from '../../lib/aiTriage';
 import { LOCATION_ALIASES, useAppStore } from '../../store/useAppStore';
 import { useAtlasStore } from '../../store/useAtlasStore';
+import { DISTRICT_ACS, useDistrictStore, type AcCode } from '../../store/useDistrictStore';
 import type { AttachmentMeta, Complaint, RequestType } from '../../types/domain';
 
 type CitizenTab = 'submit' | 'track' | 'schemes' | 'emergency' | 'appointment';
@@ -57,7 +58,13 @@ export function CitizenPortal() {
 
   const [tab, setTab] = useState<CitizenTab>('submit');
   const [step, setStep] = useState<1 | 2>(1);
-  const { prefillFacility, setPrefillFacility } = useAtlasStore();
+  const { prefillFacility } = useAtlasStore();
+  const { activeAc, panchayatStaging, urbanBodies, enqueueLocationReview } = useDistrictStore();
+  const [claimedAc, setClaimedAc] = useState<AcCode>(activeAc === 'ALL' ? '058' : activeAc);
+  const [selectedBlock, setSelectedBlock] = useState<string>('Pennagaram');
+  const [selectedSeedId, setSelectedSeedId] = useState<string>('DPI-GP-236');
+  const [selectedUrbanId, setSelectedUrbanId] = useState<string>('ulb-tp-pennagaram');
+  const [queuedForLocationReview, setQueuedForLocationReview] = useState<boolean>(false);
 
   // Form state
   const [bodyFilter, setBodyFilter] = useState<'VILLAGE_PANCHAYAT' | 'TOWN_PANCHAYAT'>('VILLAGE_PANCHAYAT');
@@ -158,10 +165,41 @@ export function CitizenPortal() {
     setAttachments(valid);
   };
 
+  const districtBlocks = useMemo(
+    () => Array.from(new Set(panchayatStaging.map((r) => r.block))).sort(),
+    [panchayatStaging]
+  );
+
+  const matchingStagingRows = useMemo(() => {
+    const q = locSearch.trim().toLowerCase();
+    return panchayatStaging.filter((r) => {
+      if (!q && r.block !== selectedBlock) return false;
+      if (!q) return true;
+      return (
+        r.panchayat_name.toLowerCase().includes(q) ||
+        r.block.toLowerCase().includes(q) ||
+        (r.user_supplied_name && r.user_supplied_name.toLowerCase().includes(q))
+      );
+    });
+  }, [panchayatStaging, selectedBlock, locSearch]);
+
+  const activeStagingRow =
+    panchayatStaging.find((r) => r.seed_id === selectedSeedId) ?? matchingStagingRows[0] ?? panchayatStaging[0];
+  const activeUrbanBody = urbanBodies.find((u) => u.id === selectedUrbanId) ?? urbanBodies[0];
+
   const handleFinalSubmit = () => {
+    const isRural = bodyFilter === 'VILLAGE_PANCHAYAT';
+    const isVerifiedMapping = isRural
+      ? Boolean(activeStagingRow?.verified_ac_code)
+      : Boolean(activeUrbanBody?.verified_ac_code);
+
     const created = submitComplaint({
       local_body_id: selectedBody.id,
-      habitation: habitation || selectedBody.habitations[0] || selectedBody.name_en,
+      habitation: unknownLocation
+        ? unknownLocationText.trim() || 'Unknown locality'
+        : isRural
+        ? `${activeStagingRow.panchayat_name} (${activeStagingRow.block} Block)`
+        : `${activeUrbanBody.name_en} — ${habitation}`,
       unknown_location_text: unknownLocation ? unknownLocationText.trim() || 'Unknown locality' : undefined,
       landmark: landmark || undefined,
       incident_date: incidentDate || undefined,
@@ -180,6 +218,30 @@ export function CitizenPortal() {
       duplicateOfRef: liveTriage?.duplicate_ref,
       aiConfidence: liveTriage?.confidence,
     });
+
+    // GEO-05 & GEO-06: Route unmapped or candidate-only panchayats to District Location Review Queue
+    if (!isVerifiedMapping || unknownLocation) {
+      enqueueLocationReview({
+        complaint_ref: created.reference_no,
+        claimed_ac_code: claimedAc,
+        seed_id: isRural ? activeStagingRow.seed_id : undefined,
+        block: isRural ? activeStagingRow.block : undefined,
+        panchayat_name: unknownLocation
+          ? unknownLocationText || 'Unknown locality'
+          : isRural
+          ? activeStagingRow.panchayat_name
+          : activeUrbanBody.name_en,
+        reason: unknownLocation
+          ? 'UNKNOWN_LOCALITY_FREE_TEXT'
+          : isRural && activeStagingRow.duplicate_flag
+          ? 'DUPLICATE_PULIKAL_REVIEW'
+          : 'UNVERIFIED_ELECTORAL_CROSSWALK',
+      });
+      setQueuedForLocationReview(true);
+    } else {
+      setQueuedForLocationReview(false);
+    }
+
     setCreatedTicket(created);
     setDescription('');
     setAttachments([]);
@@ -324,6 +386,11 @@ export function CitizenPortal() {
                   </div>
                 </div>
                 {copiedToken && <p className="text-xs font-semibold text-emerald-700">Private token copied!</p>}
+                {queuedForLocationReview && (
+                  <p className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-bold text-amber-950">
+                    GEO-05 Notice: Official electoral crosswalk is pending verification — ticket queued in District Location Review Queue (never auto-guessed).
+                  </p>
+                )}
                 <p className="text-xs text-slate-700">
                   No phone entered? Save your private token — lost tokens cannot be recovered for anonymous cases.
                 </p>
@@ -353,38 +420,60 @@ export function CitizenPortal() {
 
             {step === 1 ? (
               <div className="space-y-4">
+                {/* BRD v3.0 Sec 26: District Fixed (Dharmapuri) -> 5 ACs -> Rural (10 Blocks / 251 GPs) or Urban (2 Mun + 9 TPs) */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {lang === 'ta' ? 'மாவட்டம் (நிலையானது)' : 'District (Fixed)'}
+                    </label>
+                    <input
+                      readOnly
+                      value={lang === 'ta' ? 'தருமபுரி மாவட்டம்' : 'Dharmapuri District'}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {lang === 'ta' ? 'சட்டமன்றத் தொகுதி (5 தொகுதிகள்)' : 'Assembly Constituency (5 ACs)'}
+                    </label>
+                    <select
+                      value={claimedAc}
+                      onChange={(e) => setClaimedAc(e.target.value as AcCode)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold"
+                    >
+                      {DISTRICT_ACS.map((a) => (
+                        <option key={a.ac_code} value={a.ac_code}>
+                          {a.ac_code} · {lang === 'ta' ? a.name_ta : a.name_en}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 {/* Rural / Urban + Searchable Alias Filter */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setBodyFilter('VILLAGE_PANCHAYAT');
-                        setLocalBodyId('lb-gp-koothapadi');
-                        setHabitation('Koothapadi Main');
-                      }}
+                      onClick={() => setBodyFilter('VILLAGE_PANCHAYAT')}
                       className={`rounded-xl border px-3 py-2.5 text-xs font-bold cursor-pointer ${
                         bodyFilter === 'VILLAGE_PANCHAYAT'
                           ? 'border-rose-900 bg-rose-50 text-rose-900'
                           : 'border-slate-200 text-slate-600'
                       }`}
                     >
-                      {lang === 'ta' ? 'கிராம ஊராட்சி' : 'Rural GP (33)'}
+                      {lang === 'ta' ? 'ஊராட்சி (251)' : 'Rural GP (251)'}
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setBodyFilter('TOWN_PANCHAYAT');
-                        setLocalBodyId('lb-tp-pennagaram');
-                        setHabitation('Ward 1 - Bus Stand');
-                      }}
+                      onClick={() => setBodyFilter('TOWN_PANCHAYAT')}
                       className={`rounded-xl border px-3 py-2.5 text-xs font-bold cursor-pointer ${
                         bodyFilter === 'TOWN_PANCHAYAT'
                           ? 'border-rose-900 bg-rose-50 text-rose-900'
                           : 'border-slate-200 text-slate-600'
                       }`}
                     >
-                      {lang === 'ta' ? 'பேரூராட்சி' : 'Urban TP (2)'}
+                      {lang === 'ta' ? 'நகராட்சி/பேரூராட்சி (11)' : 'Urban ULB (11)'}
                     </button>
                   </div>
 
@@ -393,52 +482,97 @@ export function CitizenPortal() {
                     <input
                       value={locSearch}
                       onChange={(e) => setLocSearch(e.target.value)}
-                      placeholder={lang === 'ta' ? 'ஊராட்சி / மாற்றுப் பெயர் தேடுக...' : 'Search village or alias (e.g. Anchahalli)...'}
+                      placeholder={lang === 'ta' ? '251 ஊராட்சிகள் / மாற்றுப் பெயர் தேடுக...' : 'Search all 251 GPs or alias (e.g. Pulikal, Panjapalli)...'}
                       className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs sm:text-sm"
                     />
                   </div>
                 </div>
 
-                {/* Cascading Location or Unknown Fallback (GEO-04 / AC-03) */}
+                {/* Cascading Location or Unknown Fallback (GEO-04 / AC-03 / GEO-07) */}
                 {!unknownLocation ? (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        {lang === 'ta' ? 'ஊராட்சி / பேரூராட்சி *' : 'Local Body *'}
-                      </label>
-                      <select
-                        value={selectedBody.id}
-                        onChange={(e) => {
-                          const next = GEO_MASTER.local_bodies.find((b) => b.id === e.target.value);
-                          setLocalBodyId(e.target.value);
-                          if (next) setHabitation(next.habitations[0] ?? next.name_en);
-                        }}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
-                      >
-                        {filteredBodies.map((lb) => (
-                          <option key={lb.id} value={lb.id}>
-                            {lang === 'ta' ? `${lb.name_ta} (${lb.name_en})` : `${lb.name_en} (${lb.name_ta})`}
-                          </option>
-                        ))}
-                      </select>
+                  bodyFilter === 'VILLAGE_PANCHAYAT' ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          {lang === 'ta' ? 'வட்டாரம் (10 Blocks) *' : 'Development Block (10) *'}
+                        </label>
+                        <select
+                          value={selectedBlock}
+                          onChange={(e) => {
+                            const blk = e.target.value;
+                            setSelectedBlock(blk);
+                            const firstInBlk = panchayatStaging.find((r) => r.block === blk);
+                            if (firstInBlk) setSelectedSeedId(firstInBlk.seed_id);
+                          }}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        >
+                          {districtBlocks.map((b) => (
+                            <option key={b} value={b}>
+                              {b} ({panchayatStaging.filter((r) => r.block === b).length} GPs)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          {lang === 'ta' ? 'கிராம ஊராட்சி *' : 'Village Panchayat *'}
+                        </label>
+                        <select
+                          value={activeStagingRow?.seed_id ?? ''}
+                          onChange={(e) => setSelectedSeedId(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        >
+                          {matchingStagingRows.map((r) => (
+                            <option key={r.seed_id} value={r.seed_id}>
+                              {r.panchayat_name}
+                              {r.user_supplied_name && r.user_supplied_name !== r.panchayat_name
+                                ? ` (${r.user_supplied_name})`
+                                : ''}
+                              {r.duplicate_flag ? ' [Duplicate Review]' : ''}
+                              {r.verified_ac_code ? ` [Verified ${r.verified_ac_code}]` : ' [Unverified AC]'}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        {lang === 'ta' ? 'கிராமம் / தெரு / வார்டு *' : 'Habitation / Ward *'}
-                      </label>
-                      <select
-                        value={habitation}
-                        onChange={(e) => setHabitation(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
-                      >
-                        {selectedBody.habitations.map((h) => (
-                          <option key={h} value={h}>
-                            {h}
-                          </option>
-                        ))}
-                      </select>
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Municipality / Town Panchayat (11 ULBs) *
+                        </label>
+                        <select
+                          value={activeUrbanBody.id}
+                          onChange={(e) => {
+                            const next = urbanBodies.find((u) => u.id === e.target.value);
+                            setSelectedUrbanId(e.target.value);
+                            if (next) setHabitation(next.wards[0] ?? 'Ward 1');
+                          }}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        >
+                          {urbanBodies.map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {lang === 'ta' ? `${u.name_ta} (${u.type})` : `${u.name_en} (${u.type})`}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Urban Ward *</label>
+                        <select
+                          value={habitation}
+                          onChange={(e) => setHabitation(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                        >
+                          {activeUrbanBody.wards.map((w) => (
+                            <option key={w} value={w}>
+                              {w}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                  </div>
+                  )
                 ) : (
                   <div>
                     <label className="block text-xs font-semibold text-amber-900 mb-1">
