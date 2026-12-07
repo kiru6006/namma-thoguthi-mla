@@ -1,6 +1,6 @@
-# Makkal Connect (மக்கள் இணைப்பு) — Implementation Status & BRD v2.0 Tracker
+# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — Implementation Status & BRD v2.0 Tracker
 
-> **Canonical BRD**: [docs/BRD_v2.0.md](./BRD_v2.0.md) (v2.0 consolidated baseline + Constituency Digital Atlas, Sections 1–24)  
+> **Canonical BRD**: [docs/BRD.md](./BRD.md) (v2.0 consolidated baseline + Constituency Digital Atlas, Sections 1–24)  
 > **Last Updated**: 2026-12-08  
 > **Stack**: React 19 + TypeScript + Vite + Tailwind CSS v4 (PWA, 360px mobile-first) · Python FastAPI + PostgreSQL + PostGIS  
 > **Live Deployment**: https://kiru6006.github.io/namma-thoguthi-mla/

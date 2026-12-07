@@ -1,10 +1,10 @@
-# MAKKAL CONNECT | மக்கள் இணைப்பு
-## Business Requirements Document (BRD)
+# NAMMA THOGUTHI MLA | நம்ம தொகுதி MLA
+## Business Requirements Document (BRD) — Consolidated v2.0
 ### Pennagaram MLA Constituency Governance & Citizen Intelligence Platform
 
 | Document control | Value |
 |---|---|
-| Version | 1.0 consolidated baseline |
+| Version | 2.0 consolidated baseline + Digital Atlas |
 | Date | 7 December 2026 |
 | Pilot | Assembly Constituency 058, Pennagaram, Dharmapuri, Tamil Nadu |
 | Product | Tamil-first responsive web application / PWA |
@@ -33,6 +33,13 @@
 15. Security, privacy and non-functional requirements
 16. Delivery roadmap, acceptance criteria and risks
 17. Official data sources and launch checklist
+18. Constituency Digital Atlas and Public Service Directory
+19. Tourism, forest, culture and river economy
+20. Agriculture, local produce and livelihood intelligence
+21. MLA resource intelligence and public service gap analytics
+22. Data architecture extension and APIs
+23. Master data acquisition and publication operations
+24. Antigravity implementation contract
 
 ---
 
@@ -1031,3 +1038,343 @@ Source links are starting points supplied or identified in the earlier discussio
 Build the location master, citizen grievance register, jurisdiction-aware referral workflow and MLA command centre first. Extend these foundations to development demand, project, fund, scheme and asset intelligence. The differentiator is traceability from a citizen's reported issue to the responsible authority, documented action, legitimate funding and verified public outcome, not a dashboard of complaint counts alone.
 
 **Outstanding dependency:** this BRD does not contain a certified complete village/hamlet-under-panchayat mapping for Dharmapuri or Pennagaram. It includes all 33 supplied pilot block panchayats, candidate village aliases and the exact import/validation requirements. Do not use those seed lists as a verified electoral crosswalk.
+
+---
+
+# 18. Constituency Digital Atlas and Public Service Directory (v2.0)
+
+## 18.1 Business objective
+
+Create a searchable, bilingual, geographically scoped inventory of every public service, institution, community organisation, economic resource and permitted visitor attraction serving AC 058. Connect directory entries to complaints, assets, projects, funds and schemes. This is a public-service information product, not an electoral targeting or campaign database. No political preference or voter profiling. The MLA office can monitor service gaps and coordinate referrals, not assume statutory authority over institutions.
+
+**Coverage distinction:** physically inside the certified constituency, outside but serving residents, district-level referral, and location not yet validated. Never infer constituency membership from taluk or block names. Store service catchment separately from physical location. The following taxonomy is comprehensive in intended scope; the named seed inventory is not an exhaustive census of facilities.
+
+## 18.2 Master service taxonomy and acquisition plan
+
+| Domain | Facility / organisation types to enumerate | Primary source / accountable verifier | Service and data to display |
+|---|---|---|---|
+| Revenue and land | Taluk office, firka, revenue inspector office, VAO, survey office, sub-registrar | District revenue directory; registration department | Certificates, patta, survey, registration, jurisdiction, appointments |
+| Local governance | BDO, panchayat union, village panchayat office, town panchayat, ward office, Gram Sabha | District development directory, LGD | Local services, meetings, contacts, projects |
+| Public health | Government hospitals, PHCs, urban PHCs, health subcentres, health and wellness centres, mobile medical units, maternity facilities, public laboratories, blood banks | District health office, NHM, Health Facility Registry | Services, accessibility, referral level, verified hours, ambulance links |
+| Private health | Registered hospitals, clinics, dental clinics, labs, pharmacies, rehabilitation centres | Health department / applicable registration authority | Registration, service types, contact, fees only if verified |
+| Education | Government, aided, private, residential and tribal schools; primary, middle, high, higher secondary; special schools | UDISE+, district education office | School code, classes, medium, facilities, admissions, transport, accessibility |
+| Higher education | Government/private arts and science colleges, engineering, polytechnic, ITI, nursing, teacher training, skill centres | AISHE, AICTE, affiliation and state directories | Courses, affiliation, approval, admission links, scholarships |
+| Electricity | Distribution circle, division, subdivision, section offices, substations, public complaint counters | Current state electricity distribution utility | Service area, outage referral, new connection, billing and safety contacts |
+| Water and irrigation | TWAD offices, panchayat water offices, WRD offices, reservoirs, tanks, public taps, treatment plants | TWAD, WRD, local bodies | Supply coverage, service contacts, water quality reports; restrict critical infrastructure details |
+| Forest | Range offices, forest division, social forestry, approved visitor centres, authorised check posts | Tamil Nadu Forest Department | Permits, conflict reporting, compensation referral, conservation education |
+| Police | Police stations, all-women stations, DSP office, traffic units, cybercrime referral | District police | Jurisdiction, public contact, emergency links; no sensitive operational data |
+| Emergency | Fire stations, rescue stations, ambulances, disaster control rooms | District administration / fire and rescue / health | Emergency contact and service area; not live dispatch |
+| Digital citizen services | Government e-Sevai, authorised CSCs, Aadhaar enrolment/update centres, public computer centres | TNeGA, CSC, UIDAI locator | Centre ID, authorised services, official fee, accessibility; never collect Aadhaar for directory |
+| Animal husbandry | Veterinary hospitals, dispensaries, subcentres, mobile units, artificial insemination centres, livestock extension | District animal husbandry department | Species, services, vaccination camps, referral |
+| Food security | Full/part-time fair price shops, cooperative shops, supply office, warehouses | TNPDS, district civil supplies | FPS code, operating schedule, commodities, grievance route; no beneficiary lists |
+| Nutrition and childcare | Anganwadi main/mini centres, ICDS project office, nutrition centres, school meal kitchens | ICDS/CDPO, school education | Catchment, programme services, public contact; no child names/photos |
+| Women empowerment | Mahalir Thittam, Magalir Suya Uthavi Kuzhu (SHGs), PLFs, block federations, livelihood mission, skill centres, women assistance centres | TNCDW, TNSRLM, district social welfare | Group activities, training, products, market access, consented official contact |
+| Social inclusion | Disability service offices, senior citizen services, tribal welfare offices, hostels, shelters, legal aid | District social welfare and relevant departments | Eligibility, referrals, accessibility; no client records |
+| Agriculture | Agriculture extension centres, assistant director offices, horticulture offices, seed/fertiliser outlets, nurseries, soil testing, machinery hire | Agriculture and horticulture departments | Crop advisory, input availability, machinery, subsidy links |
+| Farmer organisations | FPOs, cooperatives, water user associations, farmer clubs, registered associations | Agriculture, SFAC, NABARD, cooperative department | Public organisation contact, membership process, products; no member roster |
+| Fisheries | Fish seed farms, fisheries extension, licensed fishers' cooperatives, fish markets | District fisheries department | Seed availability, schemes, lawful fishing permissions |
+| Markets and procurement | Regulated markets, uzhavar sandhai, procurement centres, cold storage, warehouses, processing units | Agricultural marketing department, cooperatives | Dated price, unit, grade, opening hours, procurement eligibility |
+| Banking and finance | Banks, post offices, authorised banking correspondents, cooperative credit societies | RBI/bank/India Post directories | Public service contacts, account and loan information links; no financial credentials |
+| Justice | Courts, taluk legal services committee, district legal services authority, mediation centres | District judiciary, TNSLSA | Court name, public filing information, legal aid, case-status link; no case interference |
+| Transport | Bus stands, depots, routes, stops, RTO/MVI offices serving area, rail connections, licensed taxi/auto stands | TNSTC, transport department, railways, local body | Timetables, fares and route source/date; no invented live arrival data |
+| Tourism | Waterfalls, approved viewpoints, coracle/boat points, visitor centres, licensed lodging, guides, public toilets, parking | District tourism, local body, forest, tourism department | Access status, fees, safety, timings, accessibility and verified booking links |
+| Culture | Public temples, heritage sites, museums, libraries, festivals, arts groups | HR&CE where relevant, district/local authorities, institution consent | Public visitor information, event dates, heritage notes; no religious profiling |
+| News and information | Newspapers, public news bureaus, local digital publications, community radio | Press Registrar General of India, publisher websites | Publication name, language, official contact, source links; editorial independence |
+| Employment and industry | Employment offices, skill centres, MSMEs, industrial estates, artisans, public job fairs | District industries centre, employment and skill departments | Training, business support, public vacancies with source and expiry |
+| Commerce | Grocery shops, markets, licensed local service providers, repair, accommodation, food outlets | Opt-in business listing, licensing authority | Category, business contact, hours, price freshness; no paid ranking by default |
+| Environment | Waste collection centres, recycling, sewage treatment, public toilets, environmental reporting | Local bodies, TNPCB | Service schedule, collection types, grievance channel |
+| Sports and youth | Playgrounds, public sports facilities, youth clubs, training centres | SDAT, local bodies, registered clubs | Facilities, public events, access |
+| Civil society | NGOs, disability organisations, blood donor organisations, volunteer groups, resident associations | Registration records and opt-in confirmation | Public organisation services and official contact; no sensitive beneficiary/member data |
+
+## 18.3 Named seed records from official sources
+
+Checked 7 December 2026 against available public pages. `SOURCE_LISTED` means the source identifies the entity; it does not confirm current hours, licensing, boundary or operational status. All geographic coordinates and contacts remain nullable until validated. `HISTORICAL` requires freshness review. `CANDIDATE` must not be published as confirmed. No counts below should be interpreted as AC-wide totals.
+
+| Seed entity | Type | Source status | Evidence / source |
+|---|---|---|---|
+| Government Headquarters Hospital, Pennagaram | Public hospital | SOURCE_LISTED | [District health](https://dharmapuri.nic.in/health/) |
+| Government PHC, Papparapatti | Public health | HISTORICAL | [NHM 24x7 PHC list](https://nhm.gov.in/images/pdf/nrhm-in-state/state-wise-information/tamilnadu/24x7_phc_tamilnadu.pdf), verify current services |
+| Government PHC, Hogenakkal, Koothapadi | Public health | SOURCE_LISTED | [Pollution control consent search](https://ocmms.nic.in/), verify with health department |
+| Pennagaram Police Station | Police | SOURCE_LISTED | [District listing](https://dharmapuri.nic.in/public-utility/police-station-pennagaram/) |
+| Hogenakkal Police Station | Police | SOURCE_LISTED | [District listing](https://dharmapuri.nic.in/public-utility/police-station-hogenakkal/) |
+| Pennagaram DSP subdivision office | Police | SOURCE_LISTED | [District directory](https://dharmapuri.nic.in/directory/deputy-superintendent-of-police-pennagaram-sub-division/) |
+| Pennagaram Fire Service | Fire | SOURCE_LISTED | [District fire directory](https://dharmapuri.nic.in/public-utility-category/fire-service/) |
+| Hogenakkal Rescue Station | Rescue | SOURCE_LISTED | Same district fire directory |
+| Pennagaram BDO office | Local governance | SOURCE_LISTED | [District development](https://dharmapuri.nic.in/development/) |
+| Pennagaram Taluk office | Revenue | SOURCE_LISTED | [District directory](https://dharmapuri.nic.in/directory/) |
+| Pennagaram Town Panchayat | Local governance | SOURCE_LISTED | [Local bodies](https://dharmapuri.nic.in/local-bodies/) |
+| Papparapatti Town Panchayat | Local governance | SOURCE_LISTED | Same local bodies directory |
+| Eriyur Block office | Local governance | SOURCE_LISTED | District development directory |
+| Assistant Director of Horticulture, Pennagaram | Agriculture | SOURCE_LISTED | [District horticulture](https://dharmapuri.nic.in/horticulture-and-plantation-crops/) |
+| Hogenakkal Fish Seed Farm | Fisheries | SOURCE_LISTED | [District fisheries](https://dharmapuri.nic.in/fisheries-department/) |
+| Pennagaram Forest Range | Forest | SOURCE_LISTED | [Forest ranges](https://www.forests.tn.gov.in/pages/view/Circle) |
+| Hogenakkal Forest Range | Forest | SOURCE_LISTED | Same forest ranges directory |
+| Pennagaram Social Forestry and Extension Range | Forest | SOURCE_LISTED | Same forest ranges directory |
+| Hogenakkal Water Falls | Tourism | SOURCE_LISTED | [District tourist listing](https://dharmapuri.nic.in/tourist-place/hogenakkal-falls/) |
+| Pennagaram college listed as Periyar University Constituent College of Arts and Science | Higher education | SOURCE_LISTED | [District colleges](https://dharmapuri.nic.in/public-utility-category/colleges/page/2/); validate current name/affiliation |
+| Government Arts and Science College, Eriyur | Higher education | CANDIDATE | [Local directory](https://mydharmapuri.com/area/pennagaram); verify state college register |
+| Al-Islamiah Polytechnic College, Rajavoor | Higher education | CANDIDATE | Verify AICTE and state technical education registry |
+| Veterinary Hospital, Pennagaram | Veterinary | CANDIDATE | [Town area contact list](https://townpanchayat.in/pennagaram/town-panchayat-area-offices-contact-details); verify with department |
+| District Munsif-cum-Judicial Magistrate Court, Pennagaram | Justice | SOURCE_LISTED | [District judiciary](https://dharmapuri.dcourts.gov.in/); verify current court directory |
+| Dharmapuri district hospital / medical college referral services | Health referral | CANDIDATE | Verify district health directory; classify outside AC if applicable |
+| Dharmapuri RTO serving Pennagaram | Transport referral | CANDIDATE | Verify transport department jurisdiction before publication |
+
+District civil supplies page lists 192 fair price shops for Pennagaram taluk (74 full-time, 118 part-time), without a verified current AC-level census. Import individually by FPS code, deduplicate and validate jurisdiction before using counts. Source: https://dharmapuri.nic.in/civil-supplies/ . Do not create 192 dummy shops. Similarly, no complete facility list has yet been obtained for schools, EB offices, e-Sevai, veterinary facilities, Anganwadis, SHGs, farmers' organisations, private colleges, local newspapers or bus offices.
+
+## 18.4 Official import sources and stewardship
+
+| Dataset | Starting source | Required identifier / approval |
+|---|---|---|
+| Geography | https://lgdirectory.gov.in/ and district electoral records | LGD, AC code, effective dates |
+| Schools | https://udiseplus.gov.in/ | UDISE code and school status |
+| Colleges | https://aishe.gov.in/ ; https://www.aicte-india.org/ | AISHE or approval ID and affiliation |
+| Health facilities | https://hfr.abdm.gov.in/ ; district health office | HFR or departmental ID |
+| e-Sevai | https://www.tnega.tn.gov.in/ | Authorised centre ID and service list |
+| PDS | https://www.tnpds.gov.in/ | FPS code |
+| Women SHGs | https://www.tncdw.org/ and district mission | Group registration/mission ID, consent |
+| Anganwadi | District ICDS/CDPO, official Poshan records where available | Centre ID, public fields only |
+| Electricity | District utility office and current official utility directory | Section code, service area |
+| Agriculture | District agriculture/horticulture, https://agmarknet.gov.in/ | Office/market ID, dated prices |
+| Farmer groups | SFAC, NABARD, district agriculture | Registration and public contact consent |
+| Forest and tourism | https://forests.tn.gov.in/ ; district tourism | Permit/approved site reference |
+| Courts | https://dharmapuri.dcourts.gov.in/ ; https://ecourts.gov.in/ | Court establishment code |
+| Transport | https://www.tnstc.in/ and transport department | Route/depot/office identifiers |
+| Press | https://prgi.gov.in/ and publishers | Registration/publication identifier |
+
+URLs are acquisition starting points, not guaranteed downloadable APIs. Use approved exports/manual requests where a source has no public interface; no bypassing access controls or scraping protected beneficiary databases. Source owner must sign off on completeness per category.
+
+## 18.5 Public directory UX
+
+```text
+┌───────────────────────────────────────────────────────────────┐
+│ மக்கள் இணைப்பு | Pennagaram Digital Atlas      தமிழ் / EN    │
+│ Search: hospital / மின் வாரியம் / தேன்                       │
+│ District > AC 058 > Local body > Village / Ward              │
+│ [Near me (optional)] [List] [Map] [Accessible] [Public only]  │
+├───────────────────────────────────────────────────────────────┤
+│ Health | Schools | EB | e-Sevai | Ration | Police | Forest    │
+│ Women & SHG | Farmers | Colleges | Transport | Tourism      │
+│ Veterinary | Courts | News | Markets | More                 │
+├───────────────────────────────────────────────────────────────┤
+│ Government Headquarters Hospital, Pennagaram                 │
+│ Public hospital | Source listed | Hours: not verified       │
+│ [Details] [Directions] [Official source] [Report correction] │
+│ [Report service problem]                                     │
+├───────────────────────────────────────────────────────────────┤
+│ Hogenakkal Water Falls | Visitor access: check official alert│
+│ [Visitor info] [Safety] [Official notice]                    │
+└───────────────────────────────────────────────────────────────┘
+```
+
+Mobile uses category tiles, Tamil search and voice search, large controls, cached read-only directory data with freshness labels, accessible list alternative to map. Location permission optional; manual village selection always available. Institution details include services, verified office contact, official link, fees/hours with date, accessibility, catchment, complaint button, public evidence and correction link. Never display staff personal contacts unless explicitly authorised for public service.
+
+# 19. Tourism, forest, culture and river economy
+
+## 19.1 Experience catalogue
+
+| Experience | Pilot content / status | Required controls |
+|---|---|---|
+| Hogenakkal waterfalls | Officially listed attraction | Latest access notice, flood closures, designated viewing areas |
+| Coracle (parisal) / boat trips | Feature category for authorised operators only; no live availability verified | Official embarkation point, current operator authorisation, approved capacity, life jackets, tariff, closure notice |
+| Cauvery riverside sightseeing | Approved public locations only | Flood warnings, no swimming guidance for restricted water, no unapproved access |
+| Forest trekking | Candidate experience, no approved local trail established here | Only officially approved routes and permits; never publish unofficial forest trails |
+| Nature interpretation and birdwatching | Candidate experiences | Approved public access, responsible wildlife viewing; hide sensitive locations |
+| Honey and beekeeping | Producer directory, training, traceable honey | Legal sourcing, permission where required, food registration, batch and origin claims verified |
+| Tribal/community crafts | Voluntary public group listings | Community consent, fair compensation, no sensitive settlement coordinates |
+| Local food and fish | Licensed/opt-in shops and eateries | Food safety, hygiene, verified price and hours |
+| Heritage and cultural visits | Verified temples, festivals, local history | Source historical claims, respect visitor restrictions |
+| Amenities | Parking, toilets, drinking water, lodging, rescue services | Availability and accessibility checks |
+
+The Tamil Nadu Forest and Wildlife Areas (Regulation of Trekking) Rules, 2018 and current Forest Department directions apply to regulated trekking. Source: https://www.forests.tn.gov.in/pages/view/Rules and https://forests.tn.gov.in/pages/view/FAQs . No booking integration is assumed. Coracle and river access can change due to local orders or river conditions. If current clearance is unknown show `CHECK_WITH_AUTHORITY`; never advertise as open. Do not publish wildlife movement routes, honey collection locations, restricted forest access or exact sensitive species locations. Safety alerts override promotional content.
+
+## 19.2 Tourism workflow
+
+```mermaid
+flowchart TD
+ A[Attraction or operator submitted] --> B[Verify jurisdiction and permission]
+ B --> C{Evidence valid?}
+ C -->|No| D[Hold listing for review]
+ C -->|Yes| E[Publish visitor information]
+ E --> F[Monitor official access notices]
+ F --> G{Closure or expired clearance?}
+ G -->|Yes| H[Hide booking links and show warning]
+ G -->|No| E
+ H --> I[Authority confirms reopening]
+ I --> E
+```
+
+# 20. Agriculture, local produce and livelihood intelligence
+
+## 20.1 Produce catalogue
+
+Candidate product taxonomy, not a verified Pennagaram crop production census. Populate village-level production only from dated department surveys or consented producer information.
+
+| Product category | Candidate items | Data needed |
+|---|---|---|
+| Millets and cereals | Ragi, little millet, maize, paddy | Crop season, area, grade, price, market |
+| Pulses | Red gram, black gram, green gram | Harvest window, availability |
+| Oilseeds | Groundnut, sesame | Grade, quantity, processing |
+| Horticulture | Mango, tamarind, banana, vegetables, flowers | Variety, seasonal availability, nursery source |
+| Forest and apiculture | Honey, legally sourced minor forest produce | Legal rights/permit, producer consent, traceability, food safety |
+| Livestock | Milk, eggs, goats, poultry | Cooperative/registered seller, veterinary support |
+| Fisheries | Fish, fish seed | Legal source, season, cold chain |
+| Inputs | Seed, saplings, fertiliser, tools, machinery rental | Licence where required, price, availability |
+| SHG products | Food products, textiles, crafts, household products | Group consent, stock and quality details |
+
+District horticulture lists beekeeping support and the Pennagaram horticulture office; district fisheries lists Hogenakkal fish seed farm. Neither proves individual local producer availability. Source: https://dharmapuri.nic.in/horticulture-and-plantation-crops/ and https://dharmapuri.nic.in/fisheries-department/ .
+
+P0 directory and enquiry only; P1 producer listings and market price feeds; P2 marketplace only after independent compliance, fraud, payment, refund, consumer and licensing assessment. Never guarantee prices or stock. Record market, date, unit, grade, min/max/modal prices, source, and stale timestamp. Do not publish home addresses or private farmer numbers without explicit consent. Forest produce must be lawful and community rights respected.
+
+## 20.2 Women livelihood and community support
+
+Register opt-in Magalir Suya Uthavi Kuzhu (மகளிர் சுய உதவிக் குழு), federation and FPO profiles. Show organisation name, locality, sector, public service contact, skills/training, products, exhibitions, official scheme links and collective needs. Internal aggregate counts may cover active groups, training participation, market linkages and sanctioned programme totals. Never publish individual member debts, bank accounts, welfare records, domestic violence case data or children's records. Separate women support referrals and restrict sensitive cases. No pressure to disclose affiliation or join groups.
+
+# 21. MLA resource intelligence and public service gap analytics
+
+Add directory coverage dashboard, village resource cards, service catchment map, institution 360, asset/facility complaints, tourism safety review, livelihood overview, SHG programme overview, source quality dashboard and public correction queue. Compare villages using verified population and explicit denominators; do not infer absence from missing records. Distance means routed distance only if a routing service is available, otherwise label straight-line estimate. No political score or voter inference.
+
+```text
+┌──────────────────────────────────────────────────────────────────┐
+│ AC 058 | SERVICE COVERAGE & RESOURCE INTELLIGENCE               │
+│ [Panchayat] [Village] [Category] [Coverage] [Verification]      │
+│ 24 verified* | 15 pending* | 8 coverage gaps* | 6 stale*        │
+│ *Synthetic mock values                                           │
+├──────────────────────────────┬───────────────────────────────────┤
+│ Map: service locations       │ Coverage by service category      │
+│ hospital / school / EB       │ Health     ███████░░░             │
+│ list fallback available      │ Education  ████████░░             │
+│                              │ Veterinary ███░░░░░░░             │
+├──────────────────────────────┴───────────────────────────────────┤
+│ Action queue: missing facility evidence | stale hours | gaps     │
+│ Facility > complaint > referral > project > fund > outcome      │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+```mermaid
+xychart-beta
+ title "Illustrative directory validation counts (synthetic)"
+ x-axis [Health, Schools, Veterinary, PDS, Tourism]
+ y-axis "Records" 0 --> 50
+ bar [12,40,6,30,5]
+ bar [4,10,3,8,2]
+```
+
+First series = verified examples; second = pending examples. Not actual counts. Track category coverage against an approved source inventory, stale record rate, percentage geocoded, percentage with valid public contact, service gap investigation rate, linked complaint resolution, verified access alerts, producer listing freshness and correction turnaround. Coverage percentage remains null when denominator unknown.
+
+# 22. Data architecture extension and APIs
+
+```mermaid
+erDiagram
+ LOCAL_BODY ||--o{ FACILITY : located_in
+ FACILITY ||--o{ FACILITY_SERVICE : offers
+ FACILITY ||--o{ FACILITY_CATCHMENT : serves
+ FACILITY ||--o{ SOURCE_EVIDENCE : documented_by
+ FACILITY ||--o{ VERIFICATION_EVENT : reviewed_by
+ FACILITY ||--o{ COMPLAINT_FACILITY_LINK : referenced_by
+ FACILITY ||--o{ ACCESS_NOTICE : affected_by
+ ORGANISATION ||--o{ PRODUCER_LISTING : publishes
+ PRODUCT ||--o{ PRODUCER_LISTING : describes
+ PRODUCT ||--o{ MARKET_PRICE : priced_as
+ ATTRACTION ||--o{ PERMISSION_RECORD : requires
+ ATTRACTION ||--o{ ACCESS_NOTICE : restricted_by
+```
+
+Tables: `directory_categories`, `facilities`, `facility_services`, `facility_catchments`, `facility_contacts`, `facility_hours`, `facility_accessibility`, `source_evidence`, `verification_events`, `directory_corrections`, `organisations`, `organisation_public_profiles`, `products`, `producer_listings`, `market_prices`, `attractions`, `tour_operators`, `permission_records`, `access_notices`, `complaint_facility_links`, `coverage_assessments`, `import_batches`, `import_rows`. Reuse baseline location, user, complaint, project, fund, scheme and audit tables. Add bilingual names, aliases, facility external identifiers, ownership, geometry with accuracy, source URL/date, validity window, verified_by, verification state, public visibility and tenant scope. Model source identifiers as unique per issuer; allow one facility to have multiple source IDs. Never store fabricated IDs or coordinates.
+
+| Endpoint | Purpose |
+|---|---|
+| GET /api/v1/directory/categories | Public taxonomy |
+| GET /api/v1/directory/facilities | Search with locality, type, ownership, service, verified-only and optional bounding box |
+| GET /api/v1/directory/facilities/{id} | Public filtered detail |
+| POST /api/v1/directory/facilities/{id}/corrections | Moderated public correction |
+| POST /api/v1/complaints | Extend existing endpoint with optional facility_id and asset_id |
+| GET /api/v1/tourism/attractions | Public permitted listings and access notices |
+| GET /api/v1/produce/market-prices | Dated prices with source |
+| GET /api/v1/organisations | Consented public profiles |
+| GET /api/v1/admin/directory/coverage | Authorised completeness and gap report |
+| POST /api/v1/admin/imports | Staged CSV/JSON import |
+| POST /api/v1/admin/imports/{id}/validate | Schema, jurisdiction and duplicate checks |
+| POST /api/v1/admin/imports/{id}/publish | Reviewer-approved atomic publish |
+| POST /api/v1/admin/facilities/{id}/verify | Evidence-based verification |
+| POST /api/v1/admin/access-notices | Authorised safety notice publishing |
+
+Search: Tamil Unicode normalization, English transliteration aliases, typo tolerance, PostgreSQL trigram and full text search; geospatial filters using PostGIS; deterministic filtering before semantic search. APIs must return source and verification status, paginate, validate input and prevent private fields in public DTOs. No raw document or staff-only metadata exposure.
+
+# 23. Master data acquisition and publication operations
+
+```mermaid
+flowchart LR
+ A[Official export or authorised field survey] --> B[Staging raw records]
+ B --> C[Normalize bilingual names and codes]
+ C --> D[Deduplicate and map jurisdiction]
+ D --> E[Verify source and operating status]
+ E --> F{Reviewer approves?}
+ F -->|Yes| G[Publish approved public fields]
+ F -->|No| H[Correction queue]
+ H --> C
+ G --> I[Refresh and audit]
+```
+
+Statuses: DRAFT, CANDIDATE, SOURCE_LISTED, FIELD_VERIFIED, PUBLISHED, STALE, SUSPENDED, ARCHIVED. Source-listed seed data may be shown only with explicit uncertainty and reviewer approval; stale safety-sensitive data must not appear open. Separate verification from publication and operating status. Suggested review intervals: safety alerts whenever authoritative notices change; hours/contact quarterly; school/college accreditation annually or on notice; market prices per source cadence. Record last successful refresh and failure; never overwrite newer verified data with older data. Manual surveys use consent and public business information only. Geo boundary and catchment review is mandatory before AC-level totals.
+
+CSV import template:
+```csv
+source_system,external_id,name_en,name_ta,category,subcategory,ownership,district_code,ac_code,lgd_code,habitation,latitude,longitude,source_url,source_date,verification_status,operating_status,coverage_scope,public_contact
+```
+Blank unknown fields remain null. Do not treat a missing record as a service gap; create a gap assessment task and verify with department. Admin must export missing categories and reconcile counts by source. A source coverage matrix tracks expected total, imported, rejected, duplicate, verified, published, source date and owner.
+
+# 24. Antigravity implementation contract
+
+## 24.1 Build prompt (copy into Antigravity)
+
+Act as product architect, React 19 frontend lead, FastAPI backend lead, geospatial engineer, data steward, security engineer and QA lead. Read this entire BRD as the canonical requirements baseline. Preserve existing functionality; implement additive changes with migrations. Inspect the repository and existing tests before editing. Do not replace working components unnecessarily. React 19 + TypeScript + Vite + Tailwind; no Angular or Flutter. PostgreSQL + PostGIS, FastAPI + SQLAlchemy + Alembic. Use existing compatible dependencies if present; pin versions and document choices. Build the public directory, institution 360, admin import workflow, complaint-to-facility linking, coverage dashboard, tourism safety, organisation profiles and produce catalogue. Keep original roles, geographic scope, citizen guest submission and staff MFA. Use Tamil/English i18n from the start. Public data is read-only except moderated corrections and complaint intake. Do not fabricate real data, create demo records in production, simulate successful external integration, invent official contacts or publish unchecked GPS. Provide explicit integration adapters with disabled-by-default configuration and test doubles. Label sample data as synthetic. Implement accessible list and map views, no forced GPS, no mandatory citizen login. Document all remaining blockers in `docs/IMPLEMENTATION_STATUS.md` and run automated tests before declaring done.
+
+## 24.2 Work packages and deliverables
+
+| Package | Deliverable | Dependency |
+|---|---|---|
+| WP0 | Repository audit, migration plan, existing regression suite | Baseline repo access |
+| WP1 | Directory schema, taxonomy, source evidence, seed import | Existing geographic model |
+| WP2 | Admin staging, validation, review, publish and audit UI | WP1 |
+| WP3 | Public search, map/list, facility profile, correction workflow | WP1-2 |
+| WP4 | Facility-linked complaints, officer routing, institution 360 | Existing complaint workflow |
+| WP5 | Coverage analytics, village 360 and MLA dashboard additions | Verified data |
+| WP6 | Tourism, access notices, permitted operators, resource listings | Safety reviewer |
+| WP7 | SHG/FPO profiles, produce and price catalogue | Consent and source feeds |
+| WP8 | Accessibility, security, bilingual QA, load and release tests | All packages |
+
+Suggested routes: `/directory`, `/directory/:id`, `/tourism`, `/tourism/:id`, `/produce`, `/organisations`, `/mla/resources`, `/mla/facilities/:id`, `/admin/directory/imports`, `/admin/directory/review`, `/admin/tourism/notices`. Use existing routing conventions if present. Suggested folders `features/directory`, `features/tourism`, `features/livelihood`, `features/resource-intelligence`; backend modules of the same domains. Reuse UI, permissions, API client, and source components. Produce migrations, seed fixtures, OpenAPI contract, test suite, deployment instructions, source register and QA evidence. P0 WP0–WP5; P1 WP6–WP7 after review; WP8 mandatory at each release. Estimates require repository and team assessment.
+
+## 24.3 Additional acceptance criteria
+
+| ID | Testable acceptance criterion |
+|---|---|
+| DIR-01 | Search Tamil and English aliases returns same verified facility without duplicates |
+| DIR-02 | Locality selection uses validated AC-local body mappings, not block assumptions |
+| DIR-03 | Outside-AC referral facility is explicitly labelled and excluded from inside-AC counts |
+| DIR-04 | Unknown coordinates do not produce map pins; list view remains usable |
+| DIR-05 | Unverified or stale records cannot be silently represented as verified/open |
+| DIR-06 | Import duplicate source ID is idempotent; conflicts enter review queue |
+| DIR-07 | Failed import does not alter published data; reviewer publication is audited |
+| DIR-08 | Public facility response excludes private contact and restricted fields |
+| DIR-09 | Guest can submit a facility-linked complaint without OTP or GPS |
+| DIR-10 | Complaint routing requires jurisdiction confirmation, not just facility category |
+| DIR-11 | Coverage dashboard displays unknown denominator as unknown, not zero |
+| DIR-12 | Institution 360 links complaint, project, funding, source and verification history |
+| DIR-13 | Official closure notice overrides tourism listing and disables booking link |
+| DIR-14 | Trekking listing without valid authorisation is not published as bookable |
+| DIR-15 | Market price displays date, unit, grade, source and stale warning |
+| DIR-16 | SHG and farmer group public contacts require consent/authorised source |
+| DIR-17 | No sensitive child, welfare, domestic violence or member data in public exports |
+| DIR-18 | Public correction enters moderation; cannot directly edit master record |
+| DIR-19 | Role and tenant isolation enforced in backend, not just UI |
+| DIR-20 | All new screens work on narrow mobile displays, keyboard and screen reader |
+| DIR-21 | Demo mode labelled; production refuses synthetic seed publishing |
+| DIR-22 | Original grievance, project, scheme and fund regression tests pass |
+| DIR-23 | Unavailable external API shows source failure and never invents records |
+| DIR-24 | No publication of restricted forest routes or sensitive wildlife coordinates |
+| DIR-25 | Public records distinguish source evidence date from current operational confirmation |
+
+## 24.4 Release gates and limitations
+
+This v2.0 is an additive full BRD, not a claim of an exhaustive facility census. Exact panchayat-to-habitation and AC boundaries, individual facility inventory, local news bureaus, associations, SHGs, transport schedules, market products, permissions and operational status require source exports and field verification. Official pages establish the seed examples but not every current operating detail. No live booking, government API, payment, SMS or WhatsApp integration has been verified. No code was built or tested against the Antigravity repository in preparing this document. All earlier baseline requirements remain in force unless the v2.0 extension explicitly adds or tightens them. Implementation owners must resolve jurisdiction, privacy and safety gates before publishing. 
