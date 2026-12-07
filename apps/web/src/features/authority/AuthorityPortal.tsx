@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { DEPARTMENTS, GEO_MASTER } from '../../data/seed';
 import { useAppStore } from '../../store/useAppStore';
+import { useDistrictStore } from '../../store/useDistrictStore';
 import type { BlockerReason } from '../../types/domain';
 
 const BLOCKER_REASONS: Array<{ code: BlockerReason; label: string }> = [
@@ -28,6 +29,7 @@ const BLOCKER_REASONS: Array<{ code: BlockerReason; label: string }> = [
 
 export function AuthorityPortal() {
   const { lang, complaints, officials, updateComplaintStatus, dispatchOutreach } = useAppStore();
+  const { activeAc, getAcLabel } = useDistrictStore();
   const [activeDept, setActiveDept] = useState<string>('ALL');
   const [noteById, setNoteById] = useState<Record<string, string>>({});
   const [blockerById, setBlockerById] = useState<Record<string, BlockerReason>>({});
@@ -36,6 +38,7 @@ export function AuthorityPortal() {
 
   const deptComplaints = complaints.filter(
     (c) =>
+      (activeAc === 'ALL' || c.constituency_id === `ac-${activeAc}`) &&
       (activeDept === 'ALL' || c.assigned_dept_code === activeDept) &&
       c.status !== 'CLOSED' &&
       c.status !== 'REJECTED'

@@ -2,16 +2,23 @@ import { useState } from 'react';
 import { CheckCircle2, Globe, Landmark, ShieldCheck } from 'lucide-react';
 import { GEO_MASTER } from '../../data/seed';
 import { useAppStore } from '../../store/useAppStore';
+import { useDistrictStore } from '../../store/useDistrictStore';
 
 export function PublicTransparencyPortal() {
   const { lang, projects, complaints, schemes, commitments } = useAppStore();
+  const { activeAc, getAcLabel } = useDistrictStore();
   const [tab, setTab] = useState<'ALL' | 'COMPLETED' | 'ONGOING' | 'PROPOSED'>('ALL');
 
   // Strict PUB-04 / AC-20: Only reviewer-approved PUBLISHED works appear publicly; zero citizen PII
-  const publishedWorks = projects.filter(
+  const scopedProjects = projects.filter(
+    (p) => activeAc === 'ALL' || (p.constituency_id ?? 'ac-058') === `ac-${activeAc}`
+  );
+  const publishedWorks = scopedProjects.filter(
     (p) => p.publish_state === 'PUBLISHED' && (tab === 'ALL' || p.status === tab)
   );
-  const closedCount = complaints.filter((c) => c.status === 'CLOSED').length;
+  const closedCount = complaints.filter(
+    (c) => (activeAc === 'ALL' || c.constituency_id === `ac-${activeAc}`) && c.status === 'CLOSED'
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -20,7 +27,7 @@ export function PublicTransparencyPortal() {
           <Globe className="h-4 w-4" /> Public Transparency Portal (PUB-01 – PUB-05)
         </div>
         <h1 className="mt-1 text-xl sm:text-2xl font-bold">
-          {lang === 'ta' ? 'பென்னாகரம் தொகுதி வளர்ச்சிப் பணிகள் & சாதனைகள்' : 'Pennagaram Constituency Verified Public Works'}
+          {getAcLabel(activeAc, lang)} — {lang === 'ta' ? 'வளர்ச்சிப் பணிகள் & சாதனைகள்' : 'Verified Public Works'}
         </h1>
         <p className="mt-1 text-xs text-emerald-100 flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 shrink-0" />

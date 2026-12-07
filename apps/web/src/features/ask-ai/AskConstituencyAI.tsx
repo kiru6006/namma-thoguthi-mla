@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bot, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { GEO_MASTER } from '../../data/seed';
 import { useAppStore } from '../../store/useAppStore';
+import { useDistrictStore } from '../../store/useDistrictStore';
 
 interface QaMessage {
   role: 'user' | 'assistant';
@@ -18,12 +19,15 @@ const SAMPLE_QUESTIONS = [
 ];
 
 export function AskConstituencyAI() {
-  const { complaints, projects, officials, outreachLogs } = useAppStore();
+  const { lang, complaints: allComplaints, projects: allProjects, officials, outreachLogs } = useAppStore();
+  const { activeAc, getAcLabel } = useDistrictStore();
+  const complaints = allComplaints.filter((c) => activeAc === 'ALL' || c.constituency_id === `ac-${activeAc}`);
+  const projects = allProjects.filter((p) => activeAc === 'ALL' || (p.constituency_id ?? 'ac-058') === `ac-${activeAc}`);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<QaMessage[]>([
     {
       role: 'assistant',
-      text: 'வணக்கம்! Ask anything about Pennagaram Constituency (AC 058) in Tamil or English. Every answer is strictly grounded in verified constituency records with exact reference IDs.',
+      text: `வணக்கம்! Ask anything about ${getAcLabel(activeAc, lang)} in Tamil or English. Every answer is strictly grounded in authorised records with exact reference IDs.`,
     },
   ]);
 
@@ -95,7 +99,7 @@ export function AskConstituencyAI() {
           <Sparkles className="h-4 w-4" />
           Daily MLA AI Executive Briefing
         </div>
-        <h2 className="text-lg font-bold">Pennagaram 058 — Morning Summary</h2>
+        <h2 className="text-lg font-bold">{getAcLabel(activeAc, lang)} — Morning Summary</h2>
         <ul className="space-y-2.5 text-xs text-teal-100 leading-relaxed">
           <li>
             • <strong>{critical.length} Critical (P0/P1)</strong> active cases require follow-up today (

@@ -97,10 +97,15 @@ export function MlaCommandCentre() {
     return Object.entries(map).map(([dept, count]) => ({ dept, count }));
   }, [scopedComplaints]);
 
+  const scopedProjects = useMemo(
+    () => projects.filter((p) => activeAc === 'ALL' || (p.constituency_id ?? 'ac-058') === `ac-${activeAc}`),
+    [projects, activeAc]
+  );
+
   const fundPieData = useMemo(() => {
-    const sanc = projects.reduce((s, p) => s + p.sanctioned_lakhs, 0);
-    const rel = projects.reduce((s, p) => s + p.released_lakhs, 0);
-    const spent = projects.reduce((s, p) => s + p.spent_lakhs, 0);
+    const sanc = scopedProjects.reduce((s, p) => s + p.sanctioned_lakhs, 0);
+    const rel = scopedProjects.reduce((s, p) => s + p.released_lakhs, 0);
+    const spent = scopedProjects.reduce((s, p) => s + p.spent_lakhs, 0);
     const releasedUnspent = Math.max(0, Number((rel - spent).toFixed(1)));
     const unreleased = Math.max(0, Number((sanc - rel).toFixed(1)));
     return [
@@ -108,7 +113,7 @@ export function MlaCommandCentre() {
       { name: 'Released Unspent', value: releasedUnspent, color: '#eab308' },
       { name: 'Unreleased', value: unreleased, color: '#94a3b8' },
     ];
-  }, [projects]);
+  }, [scopedProjects]);
 
   const closurePieData = [
     { name: 'Closed', value: stats.closed, color: '#059669' },

@@ -59,7 +59,7 @@ export function CitizenPortal() {
   const [tab, setTab] = useState<CitizenTab>('submit');
   const [step, setStep] = useState<1 | 2>(1);
   const { prefillFacility } = useAtlasStore();
-  const { activeAc, panchayatStaging, urbanBodies, enqueueLocationReview } = useDistrictStore();
+  const { activeAc, panchayatStaging, urbanBodies, enqueueLocationReview, getAcLabel } = useDistrictStore();
   const [claimedAc, setClaimedAc] = useState<AcCode>(activeAc === 'ALL' ? '058' : activeAc);
   const [selectedBlock, setSelectedBlock] = useState<string>('Pennagaram');
   const [selectedSeedId, setSelectedSeedId] = useState<string>('DPI-GP-236');
@@ -194,6 +194,7 @@ export function CitizenPortal() {
       : Boolean(activeUrbanBody?.verified_ac_code);
 
     const created = submitComplaint({
+      constituency_id: `ac-${claimedAc}`,
       local_body_id: selectedBody.id,
       habitation: unknownLocation
         ? unknownLocationText.trim() || 'Unknown locality'
@@ -293,7 +294,7 @@ export function CitizenPortal() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              {lang === 'ta' ? 'பென்னாகரம் சட்டமன்றத் தொகுதி (058)' : 'Pennagaram Assembly Constituency (058)'}
+              {getAcLabel(activeAc, lang)} · {lang === 'ta' ? 'தருமபுரி மாவட்டம்' : 'Dharmapuri District'}
             </p>
             <h1 className="mt-1 text-xl sm:text-2xl md:text-3xl font-bold leading-snug">
               {lang === 'ta' ? 'உங்கள் குறைகளை தெரிவியுங்கள்' : 'Report a Problem in Your Village'}

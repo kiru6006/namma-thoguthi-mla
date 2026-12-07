@@ -2,13 +2,20 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, IndianRupee, Landmark, TrendingUp } from 'lucide-react';
 import { GEO_MASTER } from '../../data/seed';
 import { useAppStore } from '../../store/useAppStore';
+import { useDistrictStore } from '../../store/useDistrictStore';
 
 export function ProjectsFundsModule() {
   const { lang, projects, schemes } = useAppStore();
+  const { activeAc, getAcLabel } = useDistrictStore();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
+  const scopedProjects = useMemo(
+    () => projects.filter((p) => activeAc === 'ALL' || (p.constituency_id ?? 'ac-058') === `ac-${activeAc}`),
+    [projects, activeAc]
+  );
+
   const totals = useMemo(() => {
-    return projects.reduce(
+    return scopedProjects.reduce(
       (acc, p) => ({
         est: acc.est + p.estimated_lakhs,
         sanc: acc.sanc + p.sanctioned_lakhs,
@@ -17,17 +24,17 @@ export function ProjectsFundsModule() {
       }),
       { est: 0, sanc: 0, rel: 0, spent: 0 }
     );
-  }, [projects]);
+  }, [scopedProjects]);
 
   const anomalies = useMemo(() => {
-    return projects.filter((p) => {
+    return scopedProjects.filter((p) => {
       if (p.sanctioned_lakhs <= 0) return false;
       const finPct = (p.spent_lakhs / p.sanctioned_lakhs) * 100;
       return finPct - p.physical_pct >= 25;
     });
-  }, [projects]);
+  }, [scopedProjects]);
 
-  const filtered = projects.filter((p) => statusFilter === 'ALL' || p.status === statusFilter);
+  const filtered = scopedProjects.filter((p) => statusFilter === 'ALL' || p.status === statusFilter);
 
   return (
     <div className="space-y-6">

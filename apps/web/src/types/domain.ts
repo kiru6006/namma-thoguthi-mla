@@ -180,6 +180,7 @@ export interface Complaint {
 export interface Project {
   id: string;
   project_code: string;
+  constituency_id?: string;
   local_body_id: string;
   dept_code: string;
   initiation_type: 'MLA_INITIATED' | 'MLA_RECOMMENDED' | 'DEPT_LED';

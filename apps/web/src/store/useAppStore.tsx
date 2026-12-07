@@ -27,7 +27,7 @@ import type {
   RequestType,
 } from '../types/domain';
 
-const STORAGE_KEY = 'makkal_connect_state_v2';
+const STORAGE_KEY = 'namma_thoguthi_state_v3';
 
 export const LOCATION_ALIASES: Record<string, string[]> = {
   'lb-gp-anjehalli': ['Anchahalli'],
@@ -98,6 +98,7 @@ const INITIAL_AUDITS: AuditEvent[] = [
 ];
 
 interface SubmitComplaintInput {
+  constituency_id?: string;
   local_body_id: string;
   habitation: string;
   unknown_location_text?: string;
@@ -187,6 +188,7 @@ interface PersistedState {
 function hydrateProjects(): Project[] {
   return INITIAL_PROJECTS.map((p, i) => ({
     ...p,
+    constituency_id: p.constituency_id ?? 'ac-058',
     go_sanction_ref: p.go_sanction_ref ?? `GO(Ms).No.${104 + i * 7}/RDPR/2026`,
     committed_lakhs: p.committed_lakhs ?? Number(Math.min(p.released_lakhs, p.spent_lakhs + 1.2).toFixed(1)),
     publish_state: p.status === 'COMPLETED' ? 'PUBLISHED' : i === 0 ? 'PUBLISHED' : 'REVIEW',
@@ -290,8 +292,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const submitComplaint = (input: SubmitComplaintInput): Complaint => {
     const cat = CATEGORIES.find((c) => c.code === input.category_code);
+    const acId = input.constituency_id ?? 'ac-058';
+    const acNum = acId.replace('ac-', '');
+    const prefixMap: Record<string, string> = { '057': 'PL', '058': 'PN', '059': 'DP', '060': 'PP', '061': 'HR' };
     const seq = 125 + complaints.length;
-    const refNo = `PN-058-2026-${String(seq).padStart(6, '0')}`;
+    const refNo = `${prefixMap[acNum] ?? 'DP'}-${acNum}-2026-${String(seq).padStart(6, '0')}`;
     const trackingCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const priority: Priority =
       input.priorityOverride ?? (input.request_type === 'EMERGENCY' ? 'P0' : cat?.default_priority ?? 'P2');
@@ -308,7 +313,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       id: `cmp-${Date.now()}`,
       reference_no: refNo,
       tracking_code: trackingCode,
-      constituency_id: 'ac-058',
+      constituency_id: acId,
       local_body_id: input.local_body_id,
       habitation: input.unknown_location_text ? `Unverified: ${input.unknown_location_text}` : input.habitation,
       unknown_location_text: input.unknown_location_text,
