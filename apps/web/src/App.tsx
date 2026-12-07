@@ -1,13 +1,27 @@
+import { lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
-import { AskConstituencyAI } from './features/ask-ai/AskConstituencyAI';
-import { AuthorityPortal } from './features/authority/AuthorityPortal';
 import { CitizenPortal } from './features/citizen/CitizenPortal';
-import { MlaCommandCentre } from './features/mla-command/MlaCommandCentre';
 import { OfficialCommandPalette } from './features/officials/OfficialCommandPalette';
-import { OfficialsDirectory } from './features/officials/OfficialsDirectory';
-import { ProjectsFundsModule } from './features/projects-funds/ProjectsFundsModule';
-import { Village360Module } from './features/village360/Village360Module';
 import { AppProvider, useAppStore } from './store/useAppStore';
+
+const MlaCommandCentre = lazy(() =>
+  import('./features/mla-command/MlaCommandCentre').then((m) => ({ default: m.MlaCommandCentre }))
+);
+const OfficialsDirectory = lazy(() =>
+  import('./features/officials/OfficialsDirectory').then((m) => ({ default: m.OfficialsDirectory }))
+);
+const AuthorityPortal = lazy(() =>
+  import('./features/authority/AuthorityPortal').then((m) => ({ default: m.AuthorityPortal }))
+);
+const ProjectsFundsModule = lazy(() =>
+  import('./features/projects-funds/ProjectsFundsModule').then((m) => ({ default: m.ProjectsFundsModule }))
+);
+const Village360Module = lazy(() =>
+  import('./features/village360/Village360Module').then((m) => ({ default: m.Village360Module }))
+);
+const AskConstituencyAI = lazy(() =>
+  import('./features/ask-ai/AskConstituencyAI').then((m) => ({ default: m.AskConstituencyAI }))
+);
 
 function Shell() {
   const { portal } = useAppStore();
@@ -16,13 +30,21 @@ function Shell() {
       <Navbar />
       <OfficialCommandPalette />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        {portal === 'citizen' && <CitizenPortal />}
-        {portal === 'mla' && <MlaCommandCentre />}
-        {portal === 'officials' && <OfficialsDirectory />}
-        {portal === 'authority' && <AuthorityPortal />}
-        {portal === 'projects' && <ProjectsFundsModule />}
-        {portal === 'village360' && <Village360Module />}
-        {portal === 'askai' && <AskConstituencyAI />}
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+              Loading module...
+            </div>
+          }
+        >
+          {portal === 'citizen' && <CitizenPortal />}
+          {portal === 'mla' && <MlaCommandCentre />}
+          {portal === 'officials' && <OfficialsDirectory />}
+          {portal === 'authority' && <AuthorityPortal />}
+          {portal === 'projects' && <ProjectsFundsModule />}
+          {portal === 'village360' && <Village360Module />}
+          {portal === 'askai' && <AskConstituencyAI />}
+        </Suspense>
       </main>
       <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
         மக்கள் இணைப்பு (Makkal Connect) · Pennagaram Assembly Constituency (058), Dharmapuri District · React 19 PWA + FastAPI

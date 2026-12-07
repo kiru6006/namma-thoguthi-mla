@@ -1,0 +1,10 @@
+{
+  "name": "மக்கள் இணைப்பு | Makkal Connect — Pennagaram MLA",
+  "short_name": "Makkal Connect",
+  "description": "Pennagaram Constituency Digital Governance, Citizen Grievances & Govt Officials Rapid Outreach",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "ta"
+}
