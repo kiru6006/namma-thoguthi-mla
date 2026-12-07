@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from src.modules.ai_governance import triage_complaint
 from src.modules.digital_atlas import router as atlas_router
+from src.modules.district_v3 import router as district_v3_router
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_DIR = ROOT_DIR / "data" / "seed"
@@ -45,6 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(atlas_router)
+app.include_router(district_v3_router)
 
 
 class ComplaintCreate(BaseModel):

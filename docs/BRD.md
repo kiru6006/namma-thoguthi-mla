@@ -1,5 +1,393 @@
-# NAMMA THOGUTHI MLA | நம்ம தொகுதி MLA
-## Business Requirements Document (BRD) — Consolidated v2.0
+# BRD v3.0 — District deployment override (read first)
+
+Date: 2026-12-08 | React 19 only; no Angular. This chapter overrides conflicting geographic scope, selectors, permissions and data assumptions in the retained v2.0 specification below. All other modules remain in scope.
+
+## 25. District master and scope
+
+Dharmapuri district only. Assembly codes are strings: 057 Palacode, 058 Pennagaram, 059 Dharmapuri, 060 Pappireddipatti, 061 Harur (SC). No other MLA constituency is selectable. District site reports 10 blocks and 251 village panchayats, 2 municipalities and 9 town panchayats. Urban ward data must be imported as separate local bodies. The parliamentary constituency is NOT the application scope.
+
+Sources: [district constituencies](https://dharmapuri.nic.in/constituencies/), [panchayat list](https://dharmapuri.nic.in/village-panchayats/), [district homepage](https://dharmapuri.nic.in/), [TNRD mapping database](https://tnrd.tn.gov.in/rdweb_newsite/project/reports/Public/database_view.php), [LGD](https://lgdirectory.gov.in/), [polling area lists](https://dharmapuri.nic.in/polling-station-and-booth-level-officer/), [2008 delimitation order mirror](https://aceproject.org/ero-en/regions/asia/IN/india-delimitation-2008-english/at_download/file#page=389).
+
+**Data limitation:** The district list is dated 24 July 2020 and contains two Pulikal rows in Karimangalam. 251 source rows are not 251 independently validated LGD entities. The TNRD constituency crosswalk could not be retrieved; verified AC codes and LGD codes are deliberately null. Candidate 058 for Pennagaram/Eriyur is a block-based research hint, not a verified assignment; candidate 057 is based on matching historical revenue-village names in the delimitation order, not a whole-panchayat crosswalk. No candidate can grant access or route cases. The supplied names 177–251 are retained alongside source spellings; alias equivalence is subject to LGD confirmation. I/C is retained as raw input, not an official name. Rows 1–176 use locally generated ordering, not official serials.
+
+### 25.1 Block counts (source rows)
+
+| Block | Rows |
+|---|---:|
+| Dharmapuri | 28 |
+| Eriyur | 10 |
+| Harur | 34 |
+| Kadathur | 25 |
+| Karimangalam | 30 |
+| Morappur | 18 |
+| Nallampalli | 32 |
+| Palacode | 32 |
+| Pappireddipatti | 19 |
+| Pennagaram | 23 |
+| Total | 251 |
+
+```mermaid
+xychart-beta
+ title "Panchayat source rows by block"
+ x-axis [DPI, ERI, HAR, KAD, KAR, MOR, NAL, PAL, PAP, PEN]
+ y-axis "Rows" 0 --> 40
+ bar [28,10,34,25,30,18,32,32,19,23]
+```
+
+## 26. Complaint location selector
+
+```mermaid
+flowchart TD
+ D[Dharmapuri district fixed] --> A[Choose authorised or public AC]
+ A --> R{Local body type}
+ R -->|Rural| B[Block filtered by verified coverage]
+ B --> P[Village panchayat]
+ P --> H[Habitation or ward]
+ R -->|Urban| U[Municipality or town panchayat]
+ U --> W[Ward and street]
+ H --> V[Validate effective electoral mapping]
+ W --> V
+ V -->|Verified| C[Submit and route complaint]
+ V -->|Missing or ambiguous| Q[District location review queue]
+```
+
+Citizen may select any of the five ACs, no login required. Search aliases and Tamil names; location first or constituency first supported. Filter by verified coverage intersections, not a guessed block-to-AC lookup. A split panchayat requires habitation/ward selection. For unavailable crosswalk data, allow district-wide block/panchayat search and citizen's claimed AC, clearly mark pending verification; do not disclose to MLA until assignment verified. Optional GPS, text/voice, photo, document remain optional as defined in v2.0. Never force GPS. Show tracking code on submission. Do not lose draft when changing selector; ask before clearing incompatible geographic fields.
+
+## 27. Top-right role and constituency context
+
+```text
++-------------------------------------------------------------+
+| Makkal Connect | Dharmapuri | Role [MLA v] | AC [058 v] | EN |
++-------------------------------------------------------------+
+| Pennagaram 058: Overview | Complaints | Projects | Directory |
+| Open [live] | Overdue [live] | Funds [live] | Schemes [live]  |
+| Filters: Block > Panchayat > Habitation | Category | Status   |
++-------------------------------------------------------------+
+```
+
+Role selector displays only roles granted by server; AC selector displays only authorised ACs for that role. MLA and office staff default to own AC; single scope disabled selector or read-only label. District admin may select all five or district aggregate; department users restricted by jurisdiction and assigned case; public citizen may browse all public data but never another citizen's private ticket. Demo mode may switch all five using synthetic data only and persistent demo banner. Role switching is not privilege elevation. On context switch cancel in-flight queries, reset filters, clear scoped caches, refresh permissions and fetch live data; prevent stale data flash. All dashboards, funds, projects, schemes, institution directory, news, tourism, reports and maps respect active scope. Shared institutions can serve multiple ACs via explicit mapping; district aggregate counts unique records.
+
+## 28. Geographic data model and import
+
+```mermaid
+erDiagram
+ DISTRICT ||--o{ BLOCK : contains
+ DISTRICT ||--o{ CONSTITUENCY : contains
+ BLOCK ||--o{ LOCAL_BODY : rural_parent
+ LOCAL_BODY ||--o{ LOCATION_UNIT : contains
+ LOCATION_UNIT ||--o{ ELECTORAL_COVERAGE : maps
+ CONSTITUENCY ||--o{ ELECTORAL_COVERAGE : covers
+ ELECTORAL_COVERAGE ||--o{ COMPLAINT : assigned_scope
+ USER ||--o{ ROLE_SCOPE : grants
+ CONSTITUENCY ||--o{ ROLE_SCOPE : limits
+```
+
+Tables: district, constituency(ac_code text, effective dates), block, taluk, local_body(type, lgd_code nullable unique when verified), location_unit(type revenue_village/habitation/ward/street, official code), location_alias(language, raw name, review status), electoral_coverage(unit_id, ac_id, coverage full/partial, boundary_version, source, effective_from/to, verification state, reviewer), jurisdiction_map(asset/category/location, department), import_batch, import_review, user_role_scope. Preserve raw source snapshot and stable internal IDs; do not use source serial or name as LGD code. Record changes and reviewer; split coverage at smallest reliable unit, no overlapping active final assignments unless explicitly modelled. Complaint stores incident location and coverage version; historic assignment retained on boundary changes. GIS optional point-in-polygon with official versioned polygons, no fabricated boundaries.
+
+Import CSV/JSON included alongside BRD into staging, not production verified master. Validate 251 raw rows; resolve duplicate Pulikal using LGD/TNRD. Compare user spellings against official names, retain aliases only after reviewer validation. Retrieve TNRD rural AC crosswalk, LGD current local bodies and habitation data, election polling-area/ward lists and applicable delimitation changes. Join official identifiers, review unmatched/split records manually, validate via district election and rural development officers. Publish verified rows with audit trail. Until then candidate suggestions are admin-only. Never silently default AC by block name.
+
+## 29. API and authorisation contract
+
+| Endpoint | Behaviour |
+|---|---|
+| GET /api/me/contexts | server-derived role/AC grants |
+| GET /api/geo/constituencies | five district codes |
+| GET /api/geo/blocks?ac=058 | verified intersection only |
+| GET /api/geo/local-bodies?ac=058&block_id=... | verified or partial coverage, public directory fallback separate |
+| GET /api/geo/units?local_body_id=...&ac=058 | eligible habitation/ward |
+| GET /api/geo/search?q=... | public names and aliases, review status |
+| POST /api/complaints | server validates location; unresolved to review queue |
+| GET /api/dashboard?ac=058 | server checks role scope and filters all joins |
+| POST /api/admin/geo/import | staging import, idempotent batch |
+| POST /api/admin/geo/review | approve/reject mapping with evidence |
+
+Use FastAPI dependencies and database scope predicates (RLS defence in depth); deny IDOR even if URL/AC headers altered. No private data in public API. Audit scope changes, exports, mapping approvals and access denials. React 19 context + query keys include role and AC; TanStack Query optional. Do not place personal records in shared localStorage.
+
+## 30. Acceptance tests and Antigravity execution
+
+| ID | Test |
+|---|---|
+| GEO-01 | Import 251 raw rows across ten blocks; preserve all supplied 177–251 names |
+| GEO-02 | Duplicate Pulikal enters review; never auto-deduplicate |
+| GEO-03 | AC codes retain leading zero; other districts rejected |
+| GEO-04 | Split local body shows only matching wards/habitations after verification |
+| GEO-05 | Unmapped complaint gets tracking code and review queue, no guessed routing |
+| GEO-06 | Candidate mapping never grants data access |
+| GEO-07 | Urban flow supports municipality/town panchayat/ward |
+| GEO-08 | Alias search and Tamil search return correct scoped results |
+| RBAC-01 | MLA 058 requesting private AC 057 data gets 403 |
+| RBAC-02 | Role selector cannot grant new role; officer scope enforced |
+| RBAC-03 | Context switch clears cached private data and incompatible filters |
+| RBAC-04 | District aggregate counts unique shared projects and institutions |
+| REG-01 | All v2.0 citizen, AI, funds, directory and tourism features retained |
+| REG-02 | Guest complaint, optional OTP/GPS and private tracking remain functional |
+
+Antigravity: read this override first, then retained v2.0. Inspect existing React 19/FastAPI repository. Create migration and staging import; seed using companion CSV/JSON. Implement role context and scope enforcement before UI. Build location review queue and public selectors, then retrofit all v2 dashboards and APIs. Add automated API tests and Playwright tests, run migrations and regression suite. Maintain docs/IMPLEMENTATION_STATUS.md with completed, partial, blocked and evidence. Do not mark official crosswalk complete until verified. No Angular, no fabricated LGD codes, no static-only dashboards. Production publication of verified AC filters is blocked by missing official crosswalk; fallback review flow may be piloted.
+
+## 31. District panchayat source inventory
+
+The companion JSON and CSV contain these same rows. Candidate AC is a research hint only; dash means unmapped. No rows have verified electoral coverage in this seed.
+
+| Seed order | Block | District source name | User supplied name (177–251) | Candidate AC |
+|---:|---|---|---|---|
+| 1 | Dharmapuri | Adagappadi | — | — |
+| 2 | Dharmapuri | Akkamanahalli | — | — |
+| 3 | Dharmapuri | Aandihalli | — | — |
+| 4 | Dharmapuri | A.Gollahalli | — | — |
+| 5 | Dharmapuri | HaleDharmapuri | — | — |
+| 6 | Dharmapuri | Kadagathur | — | — |
+| 7 | Dharmapuri | Kondampatti | — | — |
+| 8 | Dharmapuri | Kondagarahalli | — | — |
+| 9 | Dharmapuri | Konanginaickanahalli | — | — |
+| 10 | Dharmapuri | Koduhalli | — | — |
+| 11 | Dharmapuri | Krishnapuram | — | — |
+| 12 | Dharmapuri | Kuppur | — | — |
+| 13 | Dharmapuri | Lakkiyampatti | — | — |
+| 14 | Dharmapuri | Mookanur | — | — |
+| 15 | Dharmapuri | Naickanahalli | — | — |
+| 16 | Dharmapuri | K.Naduhalli | — | — |
+| 17 | Dharmapuri | Nallasenahalli | — | — |
+| 18 | Dharmapuri | Noolahalli | — | — |
+| 19 | Dharmapuri | Puluthikarai | — | — |
+| 20 | Dharmapuri | Semmandakuppam | — | — |
+| 21 | Dharmapuri | Settikarai | — | — |
+| 22 | Dharmapuri | Sogathur | — | — |
+| 23 | Dharmapuri | Thippireddihalli | — | — |
+| 24 | Dharmapuri | Unguranahalli | — | — |
+| 25 | Dharmapuri | Vellalapatti | — | — |
+| 26 | Dharmapuri | Vellolai | — | — |
+| 27 | Dharmapuri | V.Muthampatti | — | — |
+| 28 | Dharmapuri | Mukkalnaickanpatti | — | — |
+| 29 | Eriyur | Ajjanahalli | — | 058 |
+| 30 | Eriyur | Bathrahalli | — | 058 |
+| 31 | Eriyur | Dhonnakuttahalli | — | 058 |
+| 32 | Eriyur | Gendayanahalli | — | 058 |
+| 33 | Eriyur | Kodihalli | — | 058 |
+| 34 | Eriyur | Manjarahalli | — | 058 |
+| 35 | Eriyur | Perumbalai | — | 058 |
+| 36 | Eriyur | Ramagondahalli | — | 058 |
+| 37 | Eriyur | Sunjalnatham | — | 058 |
+| 38 | Eriyur | Nagamarai | — | 058 |
+| 39 | Harur | Achalvadi | — | — |
+| 40 | Harur | Agraharam | — | — |
+| 41 | Harur | Bairnaickenpatti | — | — |
+| 42 | Harur | Chellampatti | — | — |
+| 43 | Harur | Chinnankuppam | — | — |
+| 44 | Harur | Doddampatti | — | — |
+| 45 | Harur | Ellapudaiyampatti | — | — |
+| 46 | Harur | Gopalapuram | — | — |
+| 47 | Harur | Gopinathampatti | — | — |
+| 48 | Harur | Jammanahalli | — | — |
+| 49 | Harur | Keelmorappur | — | — |
+| 50 | Harur | Keeraipatti | — | — |
+| 51 | Harur | Kokkarapatti | — | — |
+| 52 | Harur | Kolagampatti | — | — |
+| 53 | Harur | Kongavembu | — | — |
+| 54 | Harur | Kottapatti | — | — |
+| 55 | Harur | Mampatti | — | — |
+| 56 | Harur | Maruthipatti | — | — |
+| 57 | Harur | Matthiyampatti | — | — |
+| 58 | Harur | Mobiripatti | — | — |
+| 59 | Harur | Narripalli | — | — |
+| 60 | Harur | Parayapatti | — | — |
+| 61 | Harur | Periyapatti | — | — |
+| 62 | Harur | Pethathampatti | — | — |
+| 63 | Harur | Ponneri | — | — |
+| 64 | Harur | Setrapatti | — | — |
+| 65 | Harur | Sittlingi | — | — |
+| 66 | Harur | Theerthamalai | — | — |
+| 67 | Harur | Vadugapatti | — | — |
+| 68 | Harur | Vedakattamaduvu | — | — |
+| 69 | Harur | Velampatti | — | — |
+| 70 | Harur | Veppampatti | — | — |
+| 71 | Harur | Vetrapatti | — | — |
+| 72 | Harur | Veerappanaickenapatti | — | — |
+| 73 | Kadathur | Basuvapuram | — | — |
+| 74 | Kadathur | Buddireddipatti | — | — |
+| 75 | Kadathur | Chinthalpadi | — | — |
+| 76 | Kadathur | Gopichettipalayam | — | — |
+| 77 | Kadathur | Gurubarahalli | — | — |
+| 78 | Kadathur | Osahalli | — | — |
+| 79 | Kadathur | Karthanur | — | — |
+| 80 | Kadathur | Kethureddipatti | — | — |
+| 81 | Kadathur | Linckanaickanhalli | — | — |
+| 82 | Kadathur | Maniyampadi | — | — |
+| 83 | Kadathur | Mottankuruchi | — | — |
+| 84 | Kadathur | Madathahalli | — | — |
+| 85 | Kadathur | Nallakudalahalli | — | — |
+| 86 | Kadathur | Oblinaickanahalli | — | — |
+| 87 | Kadathur | Ramiyanahalli | — | — |
+| 88 | Kadathur | Regadahalli | — | — |
+| 89 | Kadathur | Sillarahalli | — | — |
+| 90 | Kadathur | Sungarahalli | — | — |
+| 91 | Kadathur | Santhapatti | — | — |
+| 92 | Kadathur | Thalanatham | — | — |
+| 93 | Kadathur | Thathanoor | — | — |
+| 94 | Kadathur | Thenkarikottai | — | — |
+| 95 | Kadathur | Vaguthupatti | — | — |
+| 96 | Kadathur | Venkadatharahalli | — | — |
+| 97 | Kadathur | Puliyampatti | — | — |
+| 98 | Karimangalam | Adilam | — | 057 |
+| 99 | Karimangalam | Annamalaihalli | — | 057 |
+| 100 | Karimangalam | Baisuhalli | — | 057 |
+| 101 | Karimangalam | Bandarahalli | — | 057 |
+| 102 | Karimangalam | Begarahalli | — | — |
+| 103 | Karimangalam | Bikkanahalli | — | 057 |
+| 104 | Karimangalam | Bommahalli | — | 057 |
+| 105 | Karimangalam | Bommandahalli | — | — |
+| 106 | Karimangalam | Elumichanahalli | — | 057 |
+| 107 | Karimangalam | Erraseegalahalli | — | — |
+| 108 | Karimangalam | Hanumanthapuram | — | 057 |
+| 109 | Karimangalam | Indamangalam | — | 057 |
+| 110 | Karimangalam | Jakkasamuthiram | — | — |
+| 111 | Karimangalam | Jittandahalli | — | 057 |
+| 112 | Karimangalam | Kalappanahalli | — | — |
+| 113 | Karimangalam | Kathanahalli | — | — |
+| 114 | Karimangalam | Kendikanahalli | — | — |
+| 115 | Karimangalam | Keragodahalli | — | — |
+| 116 | Karimangalam | Kovilur | — | — |
+| 117 | Karimangalam | Kumbarahalli | — | 057 |
+| 118 | Karimangalam | Mahendramangalam | — | 057 |
+| 119 | Karimangalam | Mallikuttai | — | — |
+| 120 | Karimangalam | Mottalur | — | — |
+| 121 | Karimangalam | Mukkulum | — | — |
+| 122 | Karimangalam | Murukkampatty | — | — |
+| 123 | Karimangalam | Naganampatti | — | — |
+| 124 | Karimangalam | Periyampatti | — | — |
+| 125 | Karimangalam | Pulikal | — | — |
+| 126 | Karimangalam | Pulikal | — | — |
+| 127 | Karimangalam | Thumbalahalli | — | — |
+| 128 | Morappur | Bannikulam | — | — |
+| 129 | Morappur | Dasirahalli | — | — |
+| 130 | Morappur | K Eachampadi | — | — |
+| 131 | Morappur | Gopinathampatti | — | — |
+| 132 | Morappur | Irumathur | — | — |
+| 133 | Morappur | Jakkupatti | — | — |
+| 134 | Morappur | Kathirnaicknahalli | — | — |
+| 135 | Morappur | Kelavalli | — | — |
+| 136 | Morappur | Kosapatti | — | — |
+| 137 | Morappur | Kongarapatti | — | — |
+| 138 | Morappur | Keragodahalli | — | — |
+| 139 | Morappur | Morappur | — | — |
+| 140 | Morappur | Navalai | — | — |
+| 141 | Morappur | Polayampalli | — | — |
+| 142 | Morappur | Ranimookanur | — | — |
+| 143 | Morappur | Samandahalli | — | — |
+| 144 | Morappur | Thoppampatti | — | — |
+| 145 | Morappur | Vagurappampatti | — | — |
+| 146 | Nallampalli | Adhiyamankottai | — | — |
+| 147 | Nallampalli | Balajangamanahalli | — | — |
+| 148 | Nallampalli | Bandahalli | — | — |
+| 149 | Nallampalli | Bedrahalli | — | — |
+| 150 | Nallampalli | Bommasamuthiram | — | — |
+| 151 | Nallampalli | Boothanahalli | — | — |
+| 152 | Nallampalli | Dhalavaihalli | — | — |
+| 153 | Nallampalli | Dhinnahalli | — | — |
+| 154 | Nallampalli | Dokkubodhanahalli | — | — |
+| 155 | Nallampalli | Eachanahalli | — | — |
+| 156 | Nallampalli | Elagiri | — | — |
+| 157 | Nallampalli | Errabaiyanahalli | — | — |
+| 158 | Nallampalli | Indur | — | — |
+| 159 | Nallampalli | Ajettihalli | — | — |
+| 160 | Nallampalli | Kammampatti | — | — |
+| 161 | Nallampalli | Konangihalli | — | — |
+| 162 | Nallampalli | Laligam | — | — |
+| 163 | Nallampalli | Madhemangalam | — | — |
+| 164 | Nallampalli | Maniyathahalli | — | — |
+| 165 | Nallampalli | Mittareddihalli | — | — |
+| 166 | Nallampalli | Nagarkoodal | — | — |
+| 167 | Nallampalli | Nallampalli | — | — |
+| 168 | Nallampalli | Narthampatti | — | — |
+| 169 | Nallampalli | Pagalahalli | — | — |
+| 170 | Nallampalli | Palavadi | — | — |
+| 171 | Nallampalli | Palayampudur | — | — |
+| 172 | Nallampalli | Pangunatham | — | — |
+| 173 | Nallampalli | Samichettippatti | — | — |
+| 174 | Nallampalli | Sivadi | — | — |
+| 175 | Nallampalli | Somenahalli | — | — |
+| 176 | Nallampalli | Thadangam | — | — |
+| 177 | Nallampalli | Thoppur | Thoppur | — |
+| 178 | Palacode | A.Mallapuram | Ammanimallapuram | — |
+| 179 | Palacode | Athimutlu | Athimutlu | 057 |
+| 180 | Palacode | Belamaranahalli | Belamaranahalli | 057 |
+| 181 | Palacode | Belarahalli | Bellarahalli | — |
+| 182 | Palacode | Bevuhalli | Bevuhalli | 057 |
+| 183 | Palacode | Booganahalli | Booganahalli | — |
+| 184 | Palacode | Chikkamarnahalli | Chikkamarandahalli | — |
+| 185 | Palacode | Bettam | Chikkathoranampettam | — |
+| 186 | Palacode | Erranahalli | Erranahalli | 057 |
+| 187 | Palacode | Ganapathi | Ganapathy | — |
+| 188 | Palacode | Gendanahalli | Gendanahalli | 057 |
+| 189 | Palacode | Golasanahalli | Golasanahalli | — |
+| 190 | Palacode | Gudlanahalli | Gudlanahalli | — |
+| 191 | Palacode | Gummanur | Gummanur | 057 |
+| 192 | Palacode | Jerthalav | Jarthalav | — |
+| 193 | Palacode | Kammalapatti | Kammalapatty | — |
+| 194 | Palacode | Karagathahalli | Karagathahalli | — |
+| 195 | Palacode | Kattampatti | Kattampatty | — |
+| 196 | Palacode | Koravandahalli | Kuravandahalli | — |
+| 197 | Palacode | M.Chettihalli | M.chettihalli | — |
+| 198 | Palacode | Modugulahalli | Modugulahalli | — |
+| 199 | Palacode | Nallur | Nallur | 057 |
+| 200 | Palacode | P.Chettihalli | P.chettihalli | — |
+| 201 | Palacode | P.Gollahalli | P.gollahalli | — |
+| 202 | Palacode | Padi | Padi | — |
+| 203 | Palacode | Panchapalli | Panjapalli | — |
+| 204 | Palacode | Pulikarai | Pulikarai | — |
+| 205 | Palacode | Samanur | Samanoor | — |
+| 206 | Palacode | Sekkodi | Sekkodi | — |
+| 207 | Palacode | Selliyampatti | Selliampatty | — |
+| 208 | Palacode | Soodanur | Soddanur | — |
+| 209 | Palacode | Dhandukaranahalli | Thandukaranahalli | — |
+| 210 | Pappireddipatti | APallipatti | A. Pallipatti | — |
+| 211 | Pappireddipatti | Adikarapatti | Adigarapatti | — |
+| 212 | Pappireddipatti | Alapuram | Alapuram | — |
+| 213 | Pappireddipatti | BPallipatti | B. Pallipatti | — |
+| 214 | Pappireddipatti | Bairnatham | Bairanatham | — |
+| 215 | Pappireddipatti | Bommidi | Bommidi | — |
+| 216 | Pappireddipatti | Boothanatham | Boothinatham | — |
+| 217 | Pappireddipatti | Boothakadu | Bothakadu | — |
+| 218 | Pappireddipatti | Erulapatti | Irulapatti | — |
+| 219 | Pappireddipatti | Goundampatti | Gavandampatti | — |
+| 220 | Pappireddipatti | Manjavadi | Manjavadi | — |
+| 221 | Pappireddipatti | Menasi | Menasi | — |
+| 222 | Pappireddipatti | Molayanur | Molayanur | — |
+| 223 | Pappireddipatti | Mookkareddipatti | Mookkareddipatti | — |
+| 224 | Pappireddipatti | Pappampadi | Pappambadi | — |
+| 225 | Pappireddipatti | Pattukonampatti | Pattukonampatti | — |
+| 226 | Pappireddipatti | Pudupatti | Pudupatti | — |
+| 227 | Pappireddipatti | Sitheri | Sitheri | — |
+| 228 | Pappireddipatti | Venkatasamudram | Venkatesamuthiram | — |
+| 229 | Pennagaram | Acharahalli | Acharahalli | 058 |
+| 230 | Pennagaram | Anjehalli | Anjehalli | 058 |
+| 231 | Pennagaram | Arakasanahalli | Arakasanahalli | 058 |
+| 232 | Pennagaram | Biliyanoor | Billiyanoor | 058 |
+| 233 | Pennagaram | Chinnampalli | Chinnampalli | 058 |
+| 234 | Pennagaram | Giddanahalli | Giddanahalli | 058 |
+| 235 | Pennagaram | Kalappampadi | Kalappambadi | 058 |
+| 236 | Pennagaram | Koothapadi | Koothapadi | 058 |
+| 237 | Pennagaram | Kookuttamaruthahalli | Kukuttamaruthahalli | 058 |
+| 238 | Pennagaram | Manjanaickanahalli | Maanjinaickanahalli | 058 |
+| 239 | Pennagaram | Madehalli | Madehalli | 058 |
+| 240 | Pennagaram | Mangarai | Mangarai | 058 |
+| 241 | Pennagaram | Onnappagoundanahalli | Onnappagoundanahalli | 058 |
+| 242 | Pennagaram | Pallipatty | Pallipatti | 058 |
+| 243 | Pennagaram | Panaikulam | Panaikulam | 058 |
+| 244 | Pennagaram | Paruvathanahalli | Parvathanahalli | 058 |
+| 245 | Pennagaram | Pikkili | Pikkili | 058 |
+| 246 | Pennagaram | Sathiyanathapuram | Sathiyanathapuram (I/C) | 058 |
+| 247 | Pennagaram | Senganoor | Senganur | 058 |
+| 248 | Pennagaram | Thithiyopanahalli | Thithiyoppanahalli | 058 |
+| 249 | Pennagaram | Vattuvanahalli | Vattuvanahalli | 058 |
+| 250 | Pennagaram | Velampatti | Velampatti (I/C) | 058 |
+| 251 | Pennagaram | Veppilaihalli | Veppalahalli | 058 |
+
+---
+
+# Retained BRD v2.0 baseline
+
+# MAKKAL CONNECT | மக்கள் இணைப்பு
+## Business Requirements Document (BRD)
 ### Pennagaram MLA Constituency Governance & Citizen Intelligence Platform
 
 | Document control | Value |

@@ -1,40 +1,30 @@
-# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — Implementation Status & BRD v2.0 Tracker
+# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — Implementation Status & BRD v3.0 Tracker
 
-> **Canonical BRD**: [docs/BRD.md](./BRD.md) (v2.0 consolidated baseline + Constituency Digital Atlas, Sections 1–24)  
+> **Canonical BRD**: [docs/BRD.md](./BRD.md) (v3.0 Dharmapuri 5-AC District Override + Retained v2.0 Digital Atlas + v1.0 Baseline)  
+> **Companion Seed Data**: [Dharmapuri_Panchayat_Master_v3.0.json](./Dharmapuri_Panchayat_Master_v3.0.json) · [Dharmapuri_Panchayat_Master_v3.0.csv](./Dharmapuri_Panchayat_Master_v3.0.csv)  
 > **Last Updated**: 2026-12-08  
-> **Stack**: React 19 + TypeScript + Vite + Tailwind CSS v4 (PWA, 360px mobile-first) · Python FastAPI + PostgreSQL + PostGIS  
 > **Live Deployment**: https://kiru6006.github.io/namma-thoguthi-mla/
 
 ---
 
-## 1. Work Package Completion Matrix (WP0–WP8)
+## 1. Consolidated Implementation Matrix (v1.0 + v2.0 + v3.0 District Upgrade)
 
-| Package | BRD v2.0 Scope | Status | Verification / Commit |
+| Phase / Package | Scope & Requirements | Status | Notes / Evidence |
 |---|---|---|---|
-| **Baseline v1.0** (Sec 1–17) | Citizen 2-step intake, zero-login tracking, Tamil voice/AI triage, 35 Pennagaram local bodies, 28 categories, Officials Directory + 1-click Rapid Outreach, Authority Portal + closure evidence gate (`AC-14`), MLA Command 4 charts + CSV/Print, Projects/Funds (`AC-17`), Village 360 + Asset QR, Public Portal (`PUB-01..05`), Admin Audit, 360px Mobile Bottom Nav | **DONE** | `df60ae3`–`88dedba` |
-| **WP0** | Canonical `docs/BRD_v2.0.md`, Repository Audit, Migration Plan, `docs/IMPLEMENTATION_STATUS.md` | **DONE** | `edec3f7` |
-| **WP1** | Digital Atlas PostGIS SQL migration (`002_digital_atlas.sql`), 32-domain taxonomy, 26 exact Section 18.3 named seed facilities (`SOURCE_LISTED`/`HISTORICAL`/`CANDIDATE`, null unverified coords/hours/contacts), all Section 22 FastAPI endpoints | **DONE** | `edec3f7` |
-| **WP2** | Admin CSV Staging Import, Validation (`DIR-06`), Atomic Publish (`DIR-07`), Facility Verification, Public Correction Moderation (`DIR-18`), Tourism Safety Closure Publisher (`DIR-13`) | **DONE** | `3f31bbb` |
-| **WP3** | Constituency Digital Atlas UI (bilingual search, 32 category tiles, list/map fallback `DIR-04`, outside-AC referral badge `DIR-03`, Facility Detail Drawer + Moderated Correction form) | **DONE** | `3f31bbb` |
-| **WP4** | Facility-linked Complaints (`facility_id` / `asset_id` `DIR-09`), Jurisdiction confirmation (`DIR-10`), Institution 360 (`DIR-12`) | **DONE** | `e4e0107` |
-| **WP5** | MLA Service Coverage & Resource Intelligence Dashboard (`DIR-11` explicit `Unknown` denominator handling, verification stacked chart, stewardship action queue) | **DONE** | `e4e0107` |
-| **WP6** | Tourism, Forest Safety & River Economy (`DIR-13` active closure override disabling booking, `DIR-14` non-bookable trekking without TN Forest 2018 permit, `DIR-24` no sensitive wildlife coords) | **DONE** | `84c64c0` |
-| **WP7** | Agriculture, Local Produce Taxonomy, Dated Market Prices (`DIR-15` stale/synthetic warnings) & Consented SHG/FPO Organisations (`DIR-16`, `DIR-17`) | **DONE** | `84c64c0` |
-| **WP8** | Full Regression + `DIR-01`–`DIR-25` Vitest Acceptance Suite (9/9 passing), FastAPI Pytest suite, 360px Mobile Responsive QA, GitHub Pages Auto-Deploy | **DONE** | Final WP8 commit |
+| **BRD v1.0** (Sec 1–17) | Citizen 2-step intake, zero-login tracking, Tamil voice/AI triage, 28 categories, Officials Directory + 1-click Rapid Outreach, Authority Portal + closure evidence gate (`AC-14`), MLA 4 charts + CSV/Print, Projects/Funds (`AC-17`), Village 360 + Asset QR, Public Portal (`PUB-01..05`), 360px Mobile Bottom Nav | **DONE** | Preserved with full backward compatibility |
+| **BRD v2.0** (Sec 18–24, WP0–WP8) | Constituency Digital Atlas (32 domains, 26 exact Sec 18.3 seed facilities), `DIR-04` map guard, moderated corrections (`DIR-18`), staged CSV import, Resource Intelligence (`DIR-11` Unknown denominator), Institution 360 (`DIR-12`), Tourism Safety (`DIR-13`/`14`/`24`), Livelihood/SHG (`DIR-15`/`16`/`17`) | **DONE** | 9/9 Vitest passing |
+| **v3-P1** (Sec 25, 28, 29) | PostGIS v3 migration (`003_district_v3.sql`), import all **251 Dharmapuri Panchayat source rows** into staging (preserving 177–251 spellings & duplicate `Pulikal`), FastAPI `/api/me/contexts`, `/api/geo/*`, `/api/dashboard` with server-side RBAC 403 enforcement (`RBAC-01`) | **IN PROGRESS** | Implementing now |
+| **v3-P2** (Sec 27) | Top-right **Role & Constituency Selector** (`057` Palacode, `058` Pennagaram, `059` Dharmapuri, `060` Pappireddipatti, `061` Harur SC, `ALL` District Aggregate), strict MLA single-AC lock, context-switch filter/cache reset (`RBAC-03`) | **PENDING** | Next after v3-P1 |
+| **v3-P3** (Sec 26, 28) | Cascading **District → AC → Rural (10 Blocks / 251 GPs) / Urban (2 Municipalities + 9 Town Panchayats) → Habitation/Ward** selector, alias & Tamil search (`GEO-08`), **District Location Review Queue** for unmapped/candidate-only complaints (`GEO-05`, `GEO-06`), Duplicate `Pulikal` Admin review (`GEO-02`), dynamic AC refresh across all dashboards | **PENDING** | Next after v3-P2 |
+| **v3-P4** (Sec 30) | Automated acceptance tests (`GEO-01`–`GEO-08`, `RBAC-01`–`RBAC-04`, `REG-01`–`REG-02`), full regression verification, GitHub Pages production deploy | **PENDING** | Final v3.0 release gate |
 
 ---
 
-## 2. QA Evidence Summary
-- **Frontend Unit & Acceptance Tests (`vitest run`)**: 3 test suites (`aiTriage.test.ts`, `directory.test.ts`, `atlas.test.ts`) — **9/9 tests passing**.
-- **Production Bundle (`tsc -b && vite build`)**: Zero TypeScript errors, zero Vite warnings, lazy code-split chunks across all 13 portal views, 360px mobile bottom tab bar + overflow-safe layout.
-- **Backend API (`apps/api/tests/test_api.py`)**: Covers health, geo master, officials directory resolve/outreach, 32 atlas categories, 26 facilities, `DIR-14` trekking non-bookable rule, and `DIR-11` unknown coverage denominator.
+## 2. Blocked / External Official Data Dependencies (Never Fabricated)
 
----
-
-## 3. Remaining External Data & Production Launch Blockers (Non-Code)
-
-Per BRD v2.0 Sections 17, 18.3, 18.4, and 24.4, these operational dependencies require certified government exports prior to production cutover (never fabricated in code):
-1. Certified AC 058 electoral-to-habitation crosswalk (LGD + ECI rolls).
-2. Official departmental facility censuses: Schools (UDISE+), Colleges (AISHE/AICTE), Health Facilities (HFR), 192 Taluk Fair Price Shops (TNPDS by FPS code), Anganwadis (ICDS), e-Sevai (TNeGA), SHGs (TNCDW), and FPOs (SFAC/NABARD).
-3. Field-verified GPS coordinates, operating hours, and public desk contacts for `SOURCE_LISTED` / `CANDIDATE` facilities.
-4. Production credentials & legal/DPDP approvals for WhatsApp Business API, DLT SMS, Agmarknet live price feed, and TN Forest Dept permit verification.
+| Blocker | Status | Reason |
+|---|---|---|
+| **Official TNRD / ECI AC-to-Panchayat Crosswalk** | **BLOCKED (External Data)** | All 251 rows are staged with `verified_ac_code = null` and `lgd_code = null`. Candidate `057`/`058` hints never grant access or route cases (`GEO-06`). Production verified AC filters await official crosswalk import & reviewer sign-off. |
+| **Duplicate `Pulikal` (Karimangalam rows 125–126)** | **BLOCKED (Admin Review)** | Preserved in staging and flagged in Admin Review Queue; never auto-deduplicated (`GEO-02`). |
+| **Urban Ward Master (2 Municipalities + 9 TPs)** | **PARTIAL (Candidate Seed)** | 2 Municipalities & 9 Town Panchayats seeded as candidate urban local bodies; official ward boundaries require LGD/ULB export (`GEO-07`). |
+| **Complete Facility Censuses (UDISE+, HFR, 192 TNPDS FPS, TNCDW SHG)** | **BLOCKED (External Data)** | Awaiting official exports per BRD v2.0 Section 18.4. |

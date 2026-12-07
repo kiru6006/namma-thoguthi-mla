@@ -58,3 +58,27 @@ def test_digital_atlas_and_tourism_safety() -> None:
     cov = client.get("/api/v1/admin/directory/coverage").json()
     assert cov["denominator_known"] is False
     assert cov["coverage_pct"] is None
+
+
+def test_v3_district_251_staging_and_rbac_403() -> None:
+    # GEO-01 & GEO-02: 251 raw rows + duplicate Pulikal flagged without auto-dedup
+    staging = client.get("/api/geo/staging").json()
+    assert staging["total_source_rows"] == 251
+    assert staging["duplicate_review_count"] == 2
+    assert staging["verified_count"] == 0  # No fabricated verified AC codes
+
+    # GEO-03: Leading-zero string AC codes, other districts rejected
+    acs = client.get("/api/geo/constituencies").json()
+    assert [a["ac_code"] for a in acs] == ["057", "058", "059", "060", "061"]
+    bad = client.get("/api/geo/blocks", params={"ac": "999"})
+    assert bad.status_code == 400
+
+    # GEO-06: Candidate mapping never returns verified blocks
+    blocks_058 = client.get("/api/geo/blocks", params={"ac": "058"}).json()
+    assert blocks_058["verified_blocks"] == []
+
+    # RBAC-01: MLA 058 requesting AC 057 dashboard gets 403 Forbidden
+    denied = client.get("/api/dashboard", params={"ac": "057"}, headers={"X-User-Role": "MLA", "X-User-AC": "058"})
+    assert denied.status_code == 403
+    allowed = client.get("/api/dashboard", params={"ac": "058"}, headers={"X-User-Role": "MLA", "X-User-AC": "058"})
+    assert allowed.status_code == 200
