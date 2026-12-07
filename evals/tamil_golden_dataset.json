@@ -1,0 +1,38 @@
+[
+  {
+    "id": "eval-001",
+    "input_ta": "எங்கள் கிராமத்தில் பத்து நாட்களாக குடிநீர் வரவில்லை. சுமார் 100 குடும்பங்கள் பாதிக்கப்பட்டுள்ளன.",
+    "expected_category": "DRINKING_WATER",
+    "expected_dept": "TWAD",
+    "expected_priority": "P1"
+  },
+  {
+    "id": "eval-002",
+    "input_ta": "மருத்துவமனை சாலையில் மின்கம்பி அறுந்து தொங்குகிறது. என் எண் 9842100999.",
+    "expected_category": "ELECTRICITY",
+    "expected_dept": "TANGEDCO",
+    "expected_priority": "P0",
+    "expect_pii_redacted": true
+  },
+  {
+    "id": "eval-003",
+    "input_ta": "பெரும்பாலை இணைப்பு சாலை மழையால் சேதமடைந்துள்ளது.",
+    "expected_category": "ROADS",
+    "expected_dept": "HIGHWAYS",
+    "expected_priority": "P2"
+  },
+  {
+    "id": "eval-004",
+    "input_ta": "பிக்கிலி ஆரம்ப சுகாதார நிலையத்தில் பாம்புக்கடி மருந்து இல்லை.",
+    "expected_category": "HEALTHCARE",
+    "expected_dept": "HEALTH",
+    "expected_priority": "P1"
+  },
+  {
+    "id": "eval-005",
+    "input_ta": "நாகமரை வனப்பகுதியில் யானை கூட்டம் விவசாய பயிர்களை சேதப்படுத்தியது.",
+    "expected_category": "FOREST_WILDLIFE",
+    "expected_dept": "FOREST",
+    "expected_priority": "P1"
+  }
+]

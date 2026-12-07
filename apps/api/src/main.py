@@ -10,6 +10,8 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from src.modules.ai_governance import triage_complaint
+
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SEED_DIR = ROOT_DIR / "data" / "seed"
 
@@ -69,6 +71,15 @@ class OutreachDispatchRequest(BaseModel):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "makkal-connect-api", "pilot": "pennagaram-058"}
+
+
+class AiTriageRequest(BaseModel):
+    text: str
+
+
+@app.post("/api/v1/ai/triage")
+def ai_triage_endpoint(payload: AiTriageRequest) -> dict[str, Any]:
+    return triage_complaint(payload.text)
 
 
 @app.get("/api/v1/geo/master")
