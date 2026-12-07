@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import {
+  BarChart3,
   Bot,
   Building2,
   ClipboardCheck,
+  Compass,
   FolderKanban,
   Globe,
   Home,
@@ -12,6 +14,8 @@ import {
   PhoneCall,
   Search,
   ShieldCheck,
+  Sprout,
+  Trees,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -20,9 +24,13 @@ import type { PortalMode } from '../types/domain';
 
 const NAV_ITEMS: Array<{ id: PortalMode; labelTa: string; labelEn: string; icon: typeof Home }> = [
   { id: 'citizen', labelTa: 'மக்கள்', labelEn: 'Citizen', icon: Home },
+  { id: 'atlas', labelTa: 'அட்லஸ்', labelEn: 'Digital Atlas', icon: Compass },
   { id: 'mla', labelTa: 'MLA மையம்', labelEn: 'MLA Command', icon: LayoutDashboard },
   { id: 'officials', labelTa: 'அதிகாரிகள்', labelEn: 'Officials', icon: PhoneCall },
   { id: 'authority', labelTa: 'துறைகள்', labelEn: 'Authority', icon: ClipboardCheck },
+  { id: 'resources', labelTa: 'வள ஆய்வு', labelEn: 'Coverage', icon: BarChart3 },
+  { id: 'tourism', labelTa: 'சுற்றுலா', labelEn: 'Tourism', icon: Trees },
+  { id: 'livelihood', labelTa: 'விவசாயம்/SHG', labelEn: 'Agri & SHG', icon: Sprout },
   { id: 'projects', labelTa: 'நிதி & பணி', labelEn: 'Projects', icon: FolderKanban },
   { id: 'village360', labelTa: 'கிராமம் 360', labelEn: 'Village 360', icon: MapPin },
   { id: 'public', labelTa: 'வெளிப்படை', labelEn: 'Public Works', icon: Globe },

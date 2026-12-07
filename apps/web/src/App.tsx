@@ -3,7 +3,11 @@ import { Navbar } from './components/Navbar';
 import { CitizenPortal } from './features/citizen/CitizenPortal';
 import { OfficialCommandPalette } from './features/officials/OfficialCommandPalette';
 import { AppProvider, useAppStore } from './store/useAppStore';
+import { AtlasProvider } from './store/useAtlasStore';
 
+const DigitalAtlasDirectory = lazy(() =>
+  import('./features/directory/DigitalAtlasDirectory').then((m) => ({ default: m.DigitalAtlasDirectory }))
+);
 const MlaCommandCentre = lazy(() =>
   import('./features/mla-command/MlaCommandCentre').then((m) => ({ default: m.MlaCommandCentre }))
 );
@@ -44,6 +48,7 @@ function Shell() {
           }
         >
           {portal === 'citizen' && <CitizenPortal />}
+          {portal === 'atlas' && <DigitalAtlasDirectory />}
           {portal === 'mla' && <MlaCommandCentre />}
           {portal === 'officials' && <OfficialsDirectory />}
           {portal === 'authority' && <AuthorityPortal />}
@@ -52,6 +57,11 @@ function Shell() {
           {portal === 'askai' && <AskConstituencyAI />}
           {portal === 'public' && <PublicTransparencyPortal />}
           {portal === 'admin' && <AdminAuditModule />}
+          {['resources', 'tourism', 'livelihood'].includes(portal) && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+              Module <strong>{portal}</strong> loading in next WP...
+            </div>
+          )}
         </Suspense>
       </main>
       <footer className="hidden md:block border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
@@ -64,7 +74,9 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <Shell />
+      <AtlasProvider>
+        <Shell />
+      </AtlasProvider>
     </AppProvider>
   );
 }

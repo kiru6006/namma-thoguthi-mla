@@ -2,11 +2,15 @@ export type Lang = 'ta' | 'en';
 
 export type PortalMode =
   | 'citizen'
+  | 'atlas'
   | 'mla'
   | 'officials'
   | 'authority'
   | 'projects'
   | 'village360'
+  | 'resources'
+  | 'tourism'
+  | 'livelihood'
   | 'askai'
   | 'public'
   | 'admin';
