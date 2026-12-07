@@ -1,4 +1,4 @@
-# Makkal Connect (மக்கள் இணைப்பு) — Low-Level Design (LLD)
+# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — Low-Level Design (LLD)
 
 > **Document Scope**: Monorepo Layout, PostgreSQL + PostGIS + pgvector DDL Schema (including Officials Contact Directory & Rapid Outreach Engine), 10-Stage Complaint State Machine, REST API Contracts, React 19 Frontend Architecture, LangGraph AI Pipeline Specs, and Redis Background Jobs.
 
@@ -7,7 +7,7 @@
 ## 1. Monorepo & Codebase Structure
 
 ```text
-makkal-connect/
+namma-thoguthi-mla/
 ├── apps/
 │   ├── web/                          # React 19 + TypeScript + Vite + Tailwind + shadcn/ui PWA
 │   │   ├── public/                   # PWA manifest, icons, Noto Sans Tamil fonts

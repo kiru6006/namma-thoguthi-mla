@@ -76,7 +76,7 @@ class OutreachDispatchRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "makkal-connect-api", "pilot": "pennagaram-058"}
+    return {"status": "ok", "service": "namma-thoguthi-mla-api", "district": "dharmapuri", "pilot": "pennagaram-058"}
 
 
 class AiTriageRequest(BaseModel):

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'makkal-connect-v1';
+const CACHE_NAME = 'namma-thoguthi-mla-v1';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

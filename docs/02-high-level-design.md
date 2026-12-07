@@ -1,4 +1,4 @@
-# Makkal Connect (மக்கள் இணைப்பு) — High-Level Design (HLD)
+# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — High-Level Design (HLD)
 
 > **Document Scope**: System Architecture, Container & Module Boundaries, React 19 Web/PWA Architecture, Government Officials Contact Directory & Rapid Outreach Architecture, Dual Administrative/Electoral GIS Design, AI Governance Intelligence Engine, Security & DPDP Compliance, and Deployment Topology.
 
@@ -15,7 +15,7 @@ flowchart TB
         Admin["Super Admin & Auditors"]
     end
 
-    Platform["Makkal Connect Platform<br/>(React 19 PWA + FastAPI Modular Monolith)"]
+    Platform["Namma Thoguthi MLA Platform<br/>(React 19 PWA + FastAPI Modular Monolith)"]
 
     subgraph External["External Services & Official Data"]
         WhatsApp["WhatsApp Business API<br/>(Outreach + Citizen Alerts)"]
@@ -106,7 +106,7 @@ flowchart TB
 - **No Angular**: Strictly React 19 + TypeScript + Tailwind CSS + shadcn/ui.
 
 ### 3.2 Dual-Hierarchy Geographic Architecture (Electoral vs. Administrative)
-As established in `mla-BRD.md`, **Revenue Taluks, Assembly Constituencies, Panchayat Unions (Blocks), and Village Panchayats do not share 1:1 boundaries**.
+As established in `docs/BRD.md`, **Revenue Taluks, Assembly Constituencies, Panchayat Unions (Blocks), and Village Panchayats do not share 1:1 boundaries**.
 
 ```mermaid
 erDiagram
@@ -188,7 +188,7 @@ sequenceDiagram
 
 ## 5. Seven Intelligence Layers & AI Governance Architecture
 
-The platform connects all 7 intelligence layers from `mla-BRD.md` through a unified **LangGraph AI Orchestration Engine** with mandatory **Human-in-the-Loop (HITL)** guardrails:
+The platform connects all 7 intelligence layers from `docs/BRD.md` through a unified **LangGraph AI Orchestration Engine** with mandatory **Human-in-the-Loop (HITL)** guardrails:
 
 ```mermaid
 flowchart LR

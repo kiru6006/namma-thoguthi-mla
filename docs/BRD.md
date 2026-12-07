@@ -57,7 +57,7 @@ Citizen may select any of the five ACs, no login required. Search aliases and Ta
 
 ```text
 +-------------------------------------------------------------+
-| Makkal Connect | Dharmapuri | Role [MLA v] | AC [058 v] | EN |
+| Namma Thoguthi MLA | Dharmapuri | Role [MLA v] | AC [058 v] | EN |
 +-------------------------------------------------------------+
 | Pennagaram 058: Overview | Complaints | Projects | Directory |
 | Open [live] | Overdue [live] | Funds [live] | Schemes [live]  |
@@ -386,7 +386,7 @@ The companion JSON and CSV contain these same rows. Candidate AC is a research h
 
 # Retained BRD v2.0 baseline
 
-# MAKKAL CONNECT | மக்கள் இணைப்பு
+# NAMMA THOGUTHI MLA | நம்ம தொகுதி MLA
 ## Business Requirements Document (BRD)
 ### Pennagaram MLA Constituency Governance & Citizen Intelligence Platform
 
@@ -977,7 +977,7 @@ All views use fictional data. Proposed visual language: light background, maroon
 
 ```text
 ┌────────────────────────────────────┐
-│ மக்கள் இணைப்பு       தமிழ் | EN    │
+│ நம்ம தொகுதி MLA     தமிழ் | EN    │
 │ Pennagaram 058                     │
 ├────────────────────────────────────┤
 │ உங்கள் குறைகளை தெரிவியுங்கள்       │
@@ -1026,7 +1026,7 @@ All views use fictional data. Proposed visual language: light background, maroon
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ MAKKAL CONNECT | Pennagaram 058 | FY / Date ▼ | Local body ▼ | Tamil / EN │
+│ NAMMA THOGUTHI MLA | Pennagaram 058 | FY / Date ▼ | Local body ▼ | Tamil / EN │
 ├───────────────┬───────────────────────────────────────────────────────────┤
 │ Smartboard    │ 1,284 TOTAL | 386 OPEN | 898 CLOSED | 86 OVERDUE | 24 P0/1 │
 │ Complaints    ├───────────────────────────┬───────────────────────────────┤
@@ -1278,7 +1278,7 @@ Return display ID and guest token only at issuance; subsequent access via authen
 ## 14.4 Suggested repository layout
 
 ```text
-makkal-connect/
+namma-thoguthi-mla/
   apps/web/              # React 19, shared UI and route-based workspaces
     src/features/{citizen,mla,authority,admin,public,geography}/
     src/components/      # Accessible design system
@@ -1535,7 +1535,7 @@ URLs are acquisition starting points, not guaranteed downloadable APIs. Use appr
 
 ```text
 ┌───────────────────────────────────────────────────────────────┐
-│ மக்கள் இணைப்பு | Pennagaram Digital Atlas      தமிழ் / EN    │
+│ நம்ம தொகுதி MLA | Pennagaram Digital Atlas    தமிழ் / EN    │
 │ Search: hospital / மின் வாரியம் / தேன்                       │
 │ District > AC 058 > Local body > Village / Ward              │
 │ [Near me (optional)] [List] [Map] [Accessible] [Public only]  │

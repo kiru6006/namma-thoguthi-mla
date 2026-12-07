@@ -1,4 +1,4 @@
-# Makkal Connect (மக்கள் இணைப்பு) — Master Implementation Plan & AI-SDLC
+# Namma Thoguthi MLA (நம்ம தொகுதி MLA) — Master Implementation Plan & AI-SDLC
 
 > **Project**: Pennagaram MLA Digital Governance & Constituency Intelligence Platform  
 > **Scope**: Pilot in Pennagaram (AC 058) → Dharmapuri District (5 ACs) → Tamil Nadu (234 ACs)  
@@ -26,7 +26,7 @@ Building a civic governance platform for rural and semi-urban Tamil Nadu fails w
 
 ## 2. Technology Stack Confirmation
 
-All stack choices preserve `mla-BRD.md` verbatim, with **React 19** locked as the web frontend framework:
+All stack choices preserve `docs/BRD.md` verbatim, with **React 19** locked as the web frontend framework:
 
 | Layer | Technology | Rationale |
 |---|---|---|
@@ -75,7 +75,7 @@ To directly fulfill the operational requirement that the MLA and MLA Office staf
 
 ```mermaid
 gantt
-    title Makkal Connect — 17-Week Implementation Roadmap
+    title Namma Thoguthi MLA — 17-Week Implementation Roadmap
     dateFormat  YYYY-MM-DD
     axisFormat  W%W
     section MVP Core (5 Weeks)
@@ -221,7 +221,7 @@ flowchart LR
 
 ---
 
-## 8. BRD v1.0 (`mla-brd02.md`) Gap Audit — Done vs. Pending Implementation Tracker
+## 8. BRD (`docs/BRD.md`) Gap Audit — Done vs. Pending Implementation Tracker
 
 | # | BRD Section / Req ID | Requirement Summary | Status | Target Phase |
 |---|---|---|---|---|

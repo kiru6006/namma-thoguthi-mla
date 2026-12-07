@@ -1,19 +1,21 @@
 # Namma Thoguthi MLA | நம்ம தொகுதி MLA
 
-**Pennagaram Assembly Constituency (AC 058) — Digital Governance, Citizen Intelligence & Public Service Atlas**
+**Dharmapuri District (5 Assembly Constituencies: 057–061) — Digital Governance, Citizen Intelligence & Public Service Atlas**
 
 - **Live Web App (GitHub Pages)**: https://kiru6006.github.io/namma-thoguthi-mla/
 - **Stack**: React 19 + TypeScript + Vite + Tailwind CSS v4 (360px Mobile-First PWA) · Python FastAPI + PostgreSQL + PostGIS
 
-## Documentation Map (`docs/`)
+## Documentation & Master Data Map (`docs/`)
 
-| Document | Purpose |
+| File | Purpose |
 |---|---|
-| [docs/BRD.md](./docs/BRD.md) | Consolidated Business Requirements Document (v1.0 Baseline + v2.0 Digital Atlas, Sections 1–24) |
-| [docs/01-implementation-plan-and-ai-sdlc.md](./docs/01-implementation-plan-and-ai-sdlc.md) | Master Implementation Plan, Done vs Pending Gap Tracker & AI-SDLC |
+| [docs/BRD.md](./docs/BRD.md) | Consolidated Business Requirements Document (v3.0 District Override + v2.0 Digital Atlas + v1.0 Baseline) |
+| [docs/01-implementation-plan-and-ai-sdlc.md](./docs/01-implementation-plan-and-ai-sdlc.md) | Master Implementation Plan, Gap Tracker & AI-SDLC |
 | [docs/02-high-level-design.md](./docs/02-high-level-design.md) | High-Level Design (C4 Architecture, Officials Rapid Outreach, GIS, AI, Security) |
 | [docs/03-low-level-design.md](./docs/03-low-level-design.md) | Low-Level Design (PostgreSQL/PostGIS DDL, REST API Contracts, State Machine) |
-| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Work Package Status (WP0–WP8), QA Evidence & Non-Code Launch Blockers |
+| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Work Package Status (v1.0 + v2.0 + v3.0), QA Evidence & Non-Code Launch Blockers |
+| [docs/Dharmapuri_Panchayat_Master_v3.0.json](./docs/Dharmapuri_Panchayat_Master_v3.0.json) | Dharmapuri District 251 Village Panchayat Staging Master (JSON) |
+| [docs/Dharmapuri_Panchayat_Master_v3.0.csv](./docs/Dharmapuri_Panchayat_Master_v3.0.csv) | Dharmapuri District 251 Village Panchayat Staging Master (CSV) |
 
 ## Quick Start
 

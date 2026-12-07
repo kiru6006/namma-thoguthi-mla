@@ -1,4 +1,4 @@
--- Makkal Connect BRD v2.0 — Section 22: Constituency Digital Atlas & Public Service Directory Extension
+-- Namma Thoguthi MLA BRD v2.0 — Section 22: Constituency Digital Atlas & Public Service Directory Extension
 -- PostgreSQL 16 + PostGIS migration (additive; preserves all v1.0 tables)
 
 CREATE TABLE IF NOT EXISTS directory_categories (
