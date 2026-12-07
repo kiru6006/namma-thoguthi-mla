@@ -65,9 +65,11 @@ export function Navbar() {
 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-900 text-amber-300 shadow-xs">
-              <Building2 className="h-5 w-5" />
-            </div>
+            <img
+              src="./icon.svg"
+              alt="Namma Thoguthi MLA"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-xs"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm sm:text-base font-bold text-slate-900">
@@ -104,31 +106,35 @@ export function Navbar() {
               ))}
             </select>
 
-            {/* BRD v3.0 Sec 27: Top-Right Constituency Selector (Locked for single-AC MLA) */}
-            <select
-              aria-label="Active Constituency Context"
-              value={activeAc}
-              disabled={roleDef.isSingleScopeLocked}
-              onChange={(e) => setActiveAc(e.target.value as ScopedAc)}
-              className={`rounded-xl border px-2 py-1.5 text-[11px] font-bold ${
-                roleDef.isSingleScopeLocked
-                  ? 'border-amber-300 bg-amber-50 text-rose-950 cursor-not-allowed'
-                  : 'border-rose-300 bg-rose-50 text-rose-950 cursor-pointer'
-              }`}
-              title={roleDef.isSingleScopeLocked ? 'Locked to authorised MLA constituency' : 'Switch authorised constituency'}
-            >
-              {roleDef.allowedAcs.map((code) => (
-                <option key={code} value={code}>
-                  {code === 'ALL'
-                    ? lang === 'ta'
-                      ? 'ALL · 5 தொகுதிகள்'
-                      : 'ALL · District (5 ACs)'
-                    : `${code} · ${
-                        DISTRICT_ACS.find((a) => a.ac_code === code)?.[lang === 'ta' ? 'name_ta' : 'name_en'] ?? code
-                      }`}
-                </option>
-              ))}
-            </select>
+            {/* BRD v3.0 Sec 27: Prominent Top-Right MLA Constituency Selector */}
+            <div className="inline-flex items-center gap-1 rounded-xl border-2 border-rose-800 bg-rose-50 px-2 py-1">
+              <MapPin className="h-3.5 w-3.5 text-rose-900 shrink-0" />
+              <span className="hidden sm:inline text-[10px] font-bold uppercase text-rose-800">
+                {lang === 'ta' ? 'தொகுதி:' : 'MLA AC:'}
+              </span>
+              <select
+                aria-label="MLA Constituency List"
+                value={activeAc}
+                disabled={roleDef.isSingleScopeLocked}
+                onChange={(e) => setActiveAc(e.target.value as ScopedAc)}
+                className={`bg-transparent text-xs font-bold text-rose-950 focus:outline-none ${
+                  roleDef.isSingleScopeLocked ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
+                }`}
+                title={roleDef.isSingleScopeLocked ? 'Locked to authorised MLA constituency' : 'Switch Dharmapuri MLA Constituency'}
+              >
+                {roleDef.allowedAcs.map((code) => (
+                  <option key={code} value={code}>
+                    {code === 'ALL'
+                      ? lang === 'ta'
+                        ? 'ALL · தருமபுரி (5 தொகுதிகள்)'
+                        : 'ALL · Dharmapuri (5 ACs)'
+                      : `${code} · ${
+                          DISTRICT_ACS.find((a) => a.ac_code === code)?.[lang === 'ta' ? 'name_ta' : 'name_en'] ?? code
+                        }`}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {/* Quick-find Official button */}
             <button
