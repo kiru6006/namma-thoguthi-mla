@@ -1,15 +1,29 @@
-import { GEO_MASTER, CATEGORIES, DEPARTMENTS, INITIAL_OFFICIALS } from './data/seed';
+import { Navbar } from './components/Navbar';
+import { CitizenPortal } from './features/citizen/CitizenPortal';
+import { AppProvider, useAppStore } from './store/useAppStore';
+
+function Shell() {
+  const { portal } = useAppStore();
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        {portal === 'citizen' ? (
+          <CitizenPortal />
+        ) : (
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+            Module <strong>{portal}</strong> loading in next phase...
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
-      <div className="mx-auto max-w-4xl rounded-2xl bg-white p-8 shadow-sm border border-slate-200">
-        <h1 className="text-2xl font-bold text-teal-800">மக்கள் இணைப்பு | Makkal Connect</h1>
-        <p className="mt-2 text-slate-600">
-          Phase 0 Scaffold — Pennagaram (058) Master Data Loaded: {GEO_MASTER.local_bodies.length} Local Bodies,{' '}
-          {CATEGORIES.length} Categories, {DEPARTMENTS.length} Departments, {INITIAL_OFFICIALS.length} Officials.
-        </p>
-      </div>
-    </div>
+    <AppProvider>
+      <Shell />
+    </AppProvider>
   );
 }
