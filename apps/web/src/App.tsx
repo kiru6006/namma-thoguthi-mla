@@ -32,6 +32,11 @@ const PublicTransparencyPortal = lazy(() =>
 const AdminAuditModule = lazy(() =>
   import('./features/admin/AdminAuditModule').then((m) => ({ default: m.AdminAuditModule }))
 );
+const ResourceIntelligenceModule = lazy(() =>
+  import('./features/resource-intelligence/ResourceIntelligenceModule').then((m) => ({
+    default: m.ResourceIntelligenceModule,
+  }))
+);
 
 function Shell() {
   const { portal } = useAppStore();
@@ -57,7 +62,8 @@ function Shell() {
           {portal === 'askai' && <AskConstituencyAI />}
           {portal === 'public' && <PublicTransparencyPortal />}
           {portal === 'admin' && <AdminAuditModule />}
-          {['resources', 'tourism', 'livelihood'].includes(portal) && (
+          {portal === 'resources' && <ResourceIntelligenceModule />}
+          {['tourism', 'livelihood'].includes(portal) && (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
               Module <strong>{portal}</strong> loading in next WP...
             </div>

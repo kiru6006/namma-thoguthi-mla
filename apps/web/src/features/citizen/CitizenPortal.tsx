@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
@@ -20,6 +20,7 @@ import {
 import { CATEGORIES, DEPARTMENTS, GEO_MASTER } from '../../data/seed';
 import { runAiTriage } from '../../lib/aiTriage';
 import { LOCATION_ALIASES, useAppStore } from '../../store/useAppStore';
+import { useAtlasStore } from '../../store/useAtlasStore';
 import type { AttachmentMeta, Complaint, RequestType } from '../../types/domain';
 
 type CitizenTab = 'submit' | 'track' | 'schemes' | 'emergency' | 'appointment';
@@ -56,6 +57,7 @@ export function CitizenPortal() {
 
   const [tab, setTab] = useState<CitizenTab>('submit');
   const [step, setStep] = useState<1 | 2>(1);
+  const { prefillFacility, setPrefillFacility } = useAtlasStore();
 
   // Form state
   const [bodyFilter, setBodyFilter] = useState<'VILLAGE_PANCHAYAT' | 'TOWN_PANCHAYAT'>('VILLAGE_PANCHAYAT');
@@ -115,6 +117,21 @@ export function CitizenPortal() {
 
   const selectedBody =
     GEO_MASTER.local_bodies.find((b) => b.id === localBodyId) ?? filteredBodies[0] ?? GEO_MASTER.local_bodies[0];
+
+  useEffect(() => {
+    if (prefillFacility) {
+      const lb = GEO_MASTER.local_bodies.find((b) => b.id === prefillFacility.local_body_id);
+      if (lb) {
+        setBodyFilter(lb.body_type === 'TOWN_PANCHAYAT' ? 'TOWN_PANCHAYAT' : 'VILLAGE_PANCHAYAT');
+        setLocalBodyId(lb.id);
+        setHabitation(lb.habitations[0] ?? lb.name_en);
+      }
+      setCategoryCode(prefillFacility.complaint_category_code || 'OTHER');
+      setLandmark(prefillFacility.name_en);
+      setTab('submit');
+      setStep(1);
+    }
+  }, [prefillFacility]);
 
   const liveTriage = useMemo(() => {
     if (description.trim().length < 8) return null;
