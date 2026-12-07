@@ -37,6 +37,12 @@ const ResourceIntelligenceModule = lazy(() =>
     default: m.ResourceIntelligenceModule,
   }))
 );
+const TourismModule = lazy(() =>
+  import('./features/tourism/TourismModule').then((m) => ({ default: m.TourismModule }))
+);
+const LivelihoodModule = lazy(() =>
+  import('./features/livelihood/LivelihoodModule').then((m) => ({ default: m.LivelihoodModule }))
+);
 
 function Shell() {
   const { portal } = useAppStore();
@@ -63,11 +69,8 @@ function Shell() {
           {portal === 'public' && <PublicTransparencyPortal />}
           {portal === 'admin' && <AdminAuditModule />}
           {portal === 'resources' && <ResourceIntelligenceModule />}
-          {['tourism', 'livelihood'].includes(portal) && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-              Module <strong>{portal}</strong> loading in next WP...
-            </div>
-          )}
+          {portal === 'tourism' && <TourismModule />}
+          {portal === 'livelihood' && <LivelihoodModule />}
         </Suspense>
       </main>
       <footer className="hidden md:block border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
